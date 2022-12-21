@@ -1,0 +1,1 @@
+YoYoGames 2022 | [GameMaker](https://gamemaker.io) | [Manual](https://manual.yoyogames.com) | [Help Centre](https://help.yoyogames.com/)
