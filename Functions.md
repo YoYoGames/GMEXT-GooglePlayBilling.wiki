@@ -249,20 +249,38 @@ GPBilling_QueryProducts()
 
 ## GPBilling_QuerySubscriptions
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function can be used to query the state of any **subscription** products (for consumables, please use the function [GPBilling_QueryProducts](#gpbilling_queryproducts)). This function will generate an [Asynchronous IAP Event]() where the [async_load](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map “**id**” key holds the constant **gpb_subscription_data_response**, as well as the key “**json_response**”. This key contains a JSON object string, which – when decoded using [json_decode](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) – will contain DS map. This map will have the key “**success**” - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key “**skuDetails**” (only if “success” is true). The “skuDetails” key will, in turn, hold a DS list ID where each entry into the list contains a DS map ID with the details for each of the activated IAP products.
 
-This is a single function block that can go on a module page listing several functions.
+The DS map for each individual product will contain the following keys:
 
-> __:information_source: NOTE__ A note that can have some text, etc.
+* “**skuDetailsToken**” – This is a unique token created by Google for the details request.
+
+* “**productId**” – The subscription product ID (SKU, a string) as listed on the Google Play console for the game.
+
+* “**type**” – The IAP type for the product. Will be one of the following constants:
+
+|Constant|Value|Description|
+|---|---|---|
+|gpb_purchase_skutype_inapp|“inapp”|This constant indicates that the product is a consumable purchase.|
+|gpb_purchase_skutype_subs|“subs”|This constant indicates that the product is a subscription purchase.|
+
+* “**price**” – Returns formatted price of the subscription (a string), including its currency sign. The price does not include tax.
+
+* “**price_amount_micros**” – Returns the price in micro-units (an integer), where 1,000,000 micro-units equals one unit of the currency. For example, if the price is “€7.99”, then the price in micros is “7990000”. This value represents the localized, rounded price for a particular currency.
+
+* “**price_currency_code**” – Returns the [ISO 4217](https://www.xe.com/iso4217.php) currency code for the price and original price (a string). For example, if the price is specified in British pounds sterling, then the code returned would be “GBP”.
+
+* “**title**” – Returns the title of the subscription product (a string) as defined in the Google Play console.
+
+* “**description**” – Returns the subscription product description (a string) as defined in the Google Play console.
+
+> __:information_source: NOTE__ You should NOT call this function at the same time as the equivalent products query, as this may cause the Google API to error. Instead, call one function, and then in the Asynchronous IAP Event callback, call the other function if you need to.
 
 ### Syntax
 
 ```gml
 GPBilling_QuerySubscriptions()
 ```
-
-
-
 
 ### Returns
 
@@ -273,12 +291,6 @@ GPBilling_QuerySubscriptions()
 
 ```gml
 GPBilling_QuerySubscriptions()
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -288,9 +300,36 @@ replaces_this_function()
 
 ## GPBilling_PurchaseProduct
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will send a purchase request to the Billing API and attempt to purchase the product with the given ID. The ID value should be a string and is the product identifier name on the Google Play console, for example “buy_100_gold”. The function will return one of the constants listed below to indicate the initial status of the purchase request, and then an Asynchronous IAP Event will be triggered with the callback.
 
-This is a single function block that can go on a module page listing several functions.
+The Async IAP Event callback will return the async_load DS map, which will contain an “id” key with the constant gpb_iap_receipt for a purchase request, as well as the key “response_json”, which will contain a JSON formatted string with the purchase data. This JSON can then be decoded using the function [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) and parsed to retrieve the different elements of the purchase data.
+
+The decoded JSON will be a DS map with two keys: “success” – which will be true or false depending on whether the purchase request was successful – and “purchases” (this will not exist if the “success” key returns false). The value held in the “purchases” key will be a DS list ID, where each list entry corresponds to an individual purchase DS map, so you should iterate through the list and parse the map data from each entry.
+
+The DS map for each individual purchase will contain the following keys:
+
+* “**orderId**” - Returns a unique order identifier for the transaction (a string). This identifier corresponds to the Google payments order ID.
+
+* “**packageName**” - Returns the application package from which the purchase originated (a string).
+
+* “**productId**” - Returns the product ID (SKU, a string).
+
+* “**purchaseTime**” - Returns the time the product was purchased (an integer). This is in milliseconds since the epoch (Jan 1, 1970).
+
+* “purchaseState” - Returns the state of purchase (an integer). Possible values are:
+  0. Un-Specified State
+  1. Purchased
+  2. Pending
+
+* “**purchaseToken**” - Returns a token that uniquely identifies a purchase for a given item and user pair (a string). This should be used for any server verification.
+
+* “**autoRenewing**” - Indicates whether the subscription renews automatically (boolean, will always be false for non-subscription purchases).
+
+* “**acknowledged**” - The acknowledgement state of the in-app product. Possible values are:
+  0. Yet to be acknowledged
+  1. Acknowledged
+
+Keep in mind that any NON-consumable purchases will also have the purchased state (1), as the Google Billing API makes no distinction between consumable and non-consumable and it’s up to you to decide when and if a purchase is consumed. However, **all purchases must be *acknowledged* within 2 days of purchase**, even if they are not being consumed. This is done automatically when a consumable is used, however for non-consumables this must be done using the function [GPBilling_AcknowledgePurchase](#gpbilling_acknowledgepurchase). If you do not acknowledge a purchase within 2 days, it will be refunded. 
 
 > __:information_source: NOTE__ A note that can have some text, etc.
 
@@ -302,24 +341,16 @@ GPBilling_PurchaseProduct(product_id)
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
-
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The ID of the product as shown on the Google Play console.|
 
 ### Returns
 
-> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm) Description
-
+> [Error Type Constant](Constants#error-type)
 
 ### Example
 
 ```gml
 GPBilling_PurchaseProduct(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -329,11 +360,42 @@ replaces_this_function()
 
 ## GPBilling_PurchaseSubscription
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will send a subscription purchase request to the Billing API and attempt to subscribe to the product with the given ID. The ID value should be a string and is the subscription identifier name on the Google Play console, for example “improved_version”. The function will return one of the constants listed below to indicate the initial status of the subscription request, and then an Asynchronous IAP Event will be triggered with the callback.
 
-This is a single function block that can go on a module page listing several functions.
+The Async IAP Event callback will return the async_load DS map, which will contain an “id” key with the constant gpb_iap_receipt for a purchase request, as well as the key “response_json”, which will contain a JSON formatted string with the purchase data. This JSON can then be decoded using the function [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) and parsed to retrieve the different elements of the purchase data.
 
-> __:information_source: NOTE__ A note that can have some text, etc.
+The decoded JSON will be a DS map with two keys: “success” – which will be true or false depending on whether the purchase request was successful – and “purchases” (this will not exist if the “success” key returns false). The value held in the “purchases” key will be a DS list ID, where each list entry corresponds to an individual purchase DS map, so you should iterate through the list and parse the map data from each entry.
+
+The DS map for each individual purchase will contain the following keys:
+
+* “**orderId**” - Returns a unique order identifier for the transaction (a string). This identifier corresponds to the Google payments order ID.
+
+* “**packageName**” - Returns the application package from which the purchase originated (a string).
+
+* “**productId**” - Returns the subscription ID (SKU, a string).
+
+* “**purchaseTime**” - Returns the time the subscription was purchased (an integer). This is in milliseconds since the epoch (Jan 1, 1970).
+
+* “**purchaseState**” - Returns the state of purchase (an integer). Possible values are:
+  0. Un-Specified State
+  1. Purchased
+  2. Pending
+
+* “**purchaseToken**” - Returns a token that uniquely identifies a subscription purchase for a given item and user pair (a string). This should be used for any server verification.
+
+* “**autoRenewing**” - Indicates whether the subscription renews automatically (boolean, will always be false for non-subscription purchases).
+
+* “**acknowledged**” - The acknowledgement state of the subscription. Possible values are:
+  0. Yet to be acknowledged
+  1. Acknowledged
+
+> __:information_source: NOTE__ Keep in mind that **all subscription purchases must be *acknowledged* within 2 days of purchase**, using the function [GPBilling_AcknowledgePurchase](#gpbilling_acknowledgepurchase). If you do not acknowledge a purchase within 2 days, it will be refunded. 
+
+> __:information_source: NOTE__ After the initial purchase, the subscription will be renewed automatically by Google, and all you have to do is query the subscription state each time the game starts to unlock or block any additional content as required.
+
+> __:information_source: IMPORTANT__ Setting up and using subscriptions requires an external server to be able to communicate with your app and with the Google Play servers for verification and other purposes. This is outside of the scope of this documentation and instead we refer you to the following documents:
+  * [Google Developer Docs: Add Subscription-Specific Features](https://developer.android.com/google/play/billing/billing_subscriptions)
+  * [Google Developer Docs: Verify A Purchase On A Server](https://developer.android.com/google/play/billing/billing_library_overview#Verify-purchase)
 
 ### Syntax
 
@@ -343,24 +405,16 @@ GPBilling_PurchaseSubscription(product_id)
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
-
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The ID of the product as shown on the Google Play console.|
 
 ### Returns
 
-> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm) Description
-
+> [Error Type Constant](Constants#error-type)
 
 ### Example
 
 ```gml
 GPBilling_PurchaseSubscription(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -370,38 +424,48 @@ replaces_this_function()
 
 ## GPBilling_AcknowledgePurchase
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+### Changes
 
-This is a single function block that can go on a module page listing several functions.
+The “**response_json**” apart from the “**responseCode**” also has the corresponding “**purchaseToken**” information.
+
+This function will acknowledge a purchase or subscription. When you receive notification that a purchase has been made, it needs to be acknowledged with the Google servers within 2 days otherwise it is refunded. This is done automatically for consumable purchases when you call the function GPBilling_ConsumeProduct(), but for non-consumable and subscriptions, you must call this function to let Google know the purchase has been received correctly.
+
+On calling the function initially, it will return one of the constants listed below to inform you of the request status, and if this is gpb_no_error then an Asynchronous IAP Event will be triggered where the async_load DS map will have the key “id” which will correspond to the extension constant gpb_acknowledge_purchase_response. Additionally, the map will have the key “response_json” which will be a JSON string that can be converted into a DS map using the [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) function.
+
+The decoded JSON will be a DS map which will have a key “responseCode”, which can be checked before proceeding to deal with the acknowledgement response and also a reference to the purchase token (under the key “purchaseToken”). This key will have one of the following integer values:
+
+* -3 - The request has reached the maximum timeout before Google Play responds
+* -2 – Requested feature is not supported by Play Store on the current device.
+* -1 – The Play Store service is not connected currently
+* 0 – Success
+* 1 – User has cancelled the action
+* 2 – Network connection is down 
+* 4 – Requested product is not available for purchase
+* 6 – Fatal error during the API action
+* 7 – Failure to purchase since item is already owned
+* 8 – Failure to consume since item is not owned
 
 > __:information_source: NOTE__ A note that can have some text, etc.
 
 ### Syntax
 
 ```gml
-GPBilling_AcknowledgePurchase(purchase_token)
+GPBilling_AcknowledgePurchase(purchase_token);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
-|purchase_token|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|purchase_token|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique string token for the purchase being acknowledged.|
 
 
 ### Returns
 
-> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm) Description
-
+> [Error Type Constant](Constants#error-type)
 
 ### Example
 
 ```gml
 GPBilling_AcknowledgePurchase(purchase_token)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -411,11 +475,30 @@ replaces_this_function()
 
 ## GPBilling_ConsumeProduct
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+### Changes
 
-This is a single function block that can go on a module page listing several functions.
+The “**response_json**” apart from the “**responseCode**” also has the corresponding “**purchaseToken**” information.
 
-> __:information_source: NOTE__ A note that can have some text, etc.
+### Description
+
+This function will consume a purchase. When you receive notification that a purchase has been made, it needs to be consumed or acknowledged with the Google servers within 2 days otherwise it is refunded. Consumable purchases are acknowledged automatically when you call this function, but for non-consumable and subscription purchases, see the function GPBilling_AcknowledgePurchase().
+
+On calling the function initially, it will return one of the constants listed below to inform you of the request status, and if this is gpb_no_error then an Asynchronous IAP Event will be triggered where the async_load DS map will have the key “id” which will correspond to the extension constant  gpb_product_consume_response. Additionally, the map will have the key “response_json” which will be a JSON string that can be converted into a DS map using the [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) function.
+
+The decoded JSON will be a DS map which will have either the key “responseCode” (if there is an error) or the key “purchaseToken“, which will be the purchase token string of the consumed product and also a reference to the purchase token (under the key “purchaseToken”).
+
+If you have the “responseCode” key, then it can be checked for one of the following integer values:
+
+* -3 – The request has reached the maximum timeout before Google Play responds
+* -2 – Requested feature is not supported by Play Store on the current device.
+* -1 – The Play Store service is not connected currently
+*  0 – Success
+*  1 – User has cancelled the action
+*  2 – Network connection is down
+*  4 – Requested product is not available for purchase
+*  6 – Fatal error during the API action
+*  7 – Failure to purchase since item is already owned
+*  8 – Failure to consume since item is not owned
 
 ### Syntax
 
@@ -425,24 +508,17 @@ GPBilling_ConsumeProduct(purchase_token)
 
 |Argument|Type|Description|
 |---|---|---|
-|purchase_token|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|purchase_token|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique string token for the purchase being acknowledged.|
 
 
 ### Returns
 
-> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm) Description
-
+> [Error Type Constant](Constants#error-type)
 
 ### Example
 
 ```gml
 GPBilling_ConsumeProduct(purchase_token)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -452,21 +528,17 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetDescription
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
-
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+This function will return the descriptive text as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string with the description. Note that this function requires you to have called [GPBilling_QueryProducts](#gpbilling_queryproducts) or [GPBilling_QuerySubscriptions](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetDescription(product_id)
+GPBilling_Sku_GetDescription(product_id);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
 
 
 ### Returns
@@ -478,12 +550,6 @@ GPBilling_Sku_GetDescription(product_id)
 
 ```gml
 GPBilling_Sku_GetDescription(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -493,38 +559,30 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetFreeTrialPeriod
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the Trial Period as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format, for example “P7D” which would equate to seven days.
 
-This is a single function block that can go on a module page listing several functions.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) first, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __::warning:: IMPORTANT__ This function is only valid for subscriptions which have a trial period configured.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetFreeTrialPeriod(product_id)
+GPBilling_Sku_GetFreeTrialPeriod(product_id);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
-
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
-
+> N/A
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetFreeTrialPeriod(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -534,38 +592,28 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetIconUrl
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the URL for the icon of the given SKU (product ID) as created on the Google Play Developer Console. You supply the product ID as a string, and the function will return a string with the URL. You can then use the sprite_add() function to retrieve this image (which will trigger an Asynchronous Image Loaded Event) and then display it in your game.
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:information_source: NOTE__ This function requires you to have called [GPBilling_QueryProducts](#gpbilling_queryproducts) or [GPBilling_QuerySubscriptions](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetIconUrl(product_id)
+GPBilling_Sku_GetIconUrl(product_id);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
-
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
-
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetIconUrl(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -575,11 +623,9 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetIntroductoryPrice
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the introductory price as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a formatted string with the price that includes the currency sign, for example “€3.99”. Note that this function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) first, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:warning: IMPORTANT__ This function is only valid for subscriptions which have an introductory period configured.
 
 ### Syntax
 
@@ -601,12 +647,6 @@ GPBilling_Sku_GetIntroductoryPrice(product_id)
 
 ```gml
 GPBilling_Sku_GetIntroductoryPrice(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -616,16 +656,14 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetIntroductoryPriceAmountMicros
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the introductory price as defined on the Google Play Developer Console for the given SKU (product ID) in *micros*, where 1,000,000 micros equals one unit of the currency. You supply the product ID as a string, and the function will return an integer value for the price in micros, for example 7990000 (which would be 7.99 in currency). Note that this function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [GPBilling_QuerySubscriptions](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:warning: IMPORTANT__ This function is only valid for subscriptions which have an introductory period configured.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetIntroductoryPriceAmountMicros(product_id)
+GPBilling_Sku_GetIntroductoryPriceAmountMicros(product_id);
 ```
 
 |Argument|Type|Description|
@@ -635,19 +673,13 @@ GPBilling_Sku_GetIntroductoryPriceAmountMicros(product_id)
 
 ### Returns
 
-> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm) Description
+> [Integer](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm)
 
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetIntroductoryPriceAmountMicros(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -657,16 +689,14 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetIntroductoryPriceCycles
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the introductory price cycles as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string of the value for the number of billing cycles that the user will pay the introductory price for, for example “3”. Note that this function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:warning: IMPORTANT__ This function is only valid for subscriptions which have an introductory period configured.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetIntroductoryPriceCycles(product_id)
+GPBilling_Sku_GetIntroductoryPriceCycles(product_id);
 ```
 
 |Argument|Type|Description|
@@ -683,12 +713,6 @@ GPBilling_Sku_GetIntroductoryPriceCycles(product_id)
 
 ```gml
 GPBilling_Sku_GetIntroductoryPriceCycles(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -698,11 +722,11 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetIntroductoryPricePeriod
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the introductory price period as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format, for example “P7D” would equate to seven days.
 
-This is a single function block that can go on a module page listing several functions.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [ `GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:warning: IMPORTANT__ This function is only valid for subscriptions which have an introductory period configured.
 
 ### Syntax
 
@@ -717,19 +741,13 @@ GPBilling_Sku_GetIntroductoryPricePeriod(product_id)
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetIntroductoryPricePeriod(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -739,16 +757,16 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetOriginalJson
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the original JSON corresponding to the given SKU (product ID), containing all the details about the product. You supply the product ID as a string, and the function will return a JSON string that can be decoded into a DS map using the [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) function. The map contents will correspond to the details listed in the Google Billing documentation (see the Android developer documentation on [`SkuDetails`](https://developer.android.com/reference/com/android/billingclient/api/SkuDetails.html) for more information).
 
-This is a single function block that can go on a module page listing several functions.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 > __:information_source: NOTE__ A note that can have some text, etc.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetOriginalJson(product_id)
+GPBilling_Sku_GetOriginalJson(product_id);
 ```
 
 |Argument|Type|Description|
@@ -765,12 +783,6 @@ GPBilling_Sku_GetOriginalJson(product_id)
 
 ```gml
 GPBilling_Sku_GetOriginalJson(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -780,38 +792,30 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetOriginalPrice
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the original price as defined on the Google Play Developer Console for the given SKU (product ID), where the original price is the price of the item before any applicable sales have been applied. You supply the product ID as a string, and the function will return a formatted string with the price that includes the currency sign, for example “€3.99”.
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetOriginalPrice(product_id)
+GPBilling_Sku_GetOriginalPrice(product_id);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
 
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetOriginalPrice(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -821,16 +825,14 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetOriginalPriceAmountMicros
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the original price as defined on the Google Play Developer Console for the given SKU (product ID) in micros, where 1,000,000 micros equals one unit of the currency. The original price is defined as the price of the item before any applicable sales have been applied, and the value represents the localized, rounded price for a particular currency. You supply the product ID as a string, and the function will return an integer value for the price in micros, for example 7990000 (which would be 7.99 in currency).
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetOriginalPriceAmountMicros(product_id)
+GPBilling_Sku_GetOriginalPriceAmountMicros(product_id);
 ```
 
 |Argument|Type|Description|
@@ -840,19 +842,13 @@ GPBilling_Sku_GetOriginalPriceAmountMicros(product_id)
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetOriginalPriceAmountMicros(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -862,16 +858,16 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetPrice
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the current price as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a formatted string with the price that includes the currency sign, for example “€3.99”. 
 
-This is a single function block that can go on a module page listing several functions.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 > __:information_source: NOTE__ A note that can have some text, etc.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetPrice(product_id)
+GPBilling_Sku_GetPrice(product_id);
 ```
 
 |Argument|Type|Description|
@@ -881,19 +877,13 @@ GPBilling_Sku_GetPrice(product_id)
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetPrice(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -903,16 +893,14 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetPriceAmountMicros
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the current price as defined on the Google Play Developer Console for the given SKU (product ID) in micros, where 1,000,000 micros equals one unit of the currency, and the value represents the localized, rounded price for a particular currency. You supply the product ID as a string, and the function will return an integer value for the price in micros, for example 7990000 (which would be 7.99 in currency).
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetPriceAmountMicros(product_id)
+GPBilling_Sku_GetPriceAmountMicros(product_id);
 ```
 
 |Argument|Type|Description|
@@ -922,19 +910,13 @@ GPBilling_Sku_GetPriceAmountMicros(product_id)
 
 ### Returns
 
-> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm) Description
+> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm)
 
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetPriceAmountMicros(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -944,16 +926,14 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetPriceCurrencyCode
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the currency code for the given SKU (product ID). You supply the product ID as a string, and the function will return a string in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format, for example “EUR” would equate the Euro currency.
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](https://docs.google.com/document/d/12g-crDzwVlDC1b5q_AffwOh5ZA5TIVXb0RAj9Mxg_hI/edit#heading=h.17dp8vu) or [`GPBilling_QuerySubscriptions`](https://docs.google.com/document/d/12g-crDzwVlDC1b5q_AffwOh5ZA5TIVXb0RAj9Mxg_hI/edit#heading=h.lnxbz9) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetPriceCurrencyCode(product_id)
+GPBilling_Sku_GetPriceCurrencyCode(product_id);
 ```
 
 |Argument|Type|Description|
@@ -963,19 +943,12 @@ GPBilling_Sku_GetPriceCurrencyCode(product_id)
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
-
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetPriceCurrencyCode(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -985,16 +958,16 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetSubscriptionPeriod
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the subscription renewal period as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format, for example “P7D” would equate to seven days.
 
-This is a single function block that can go on a module page listing several functions.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:warning: IMPORTANT__ This function is only valid for subscription IAPs.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetSubscriptionPeriod(product_id)
+GPBilling_Sku_GetSubscriptionPeriod(product_id);
 ```
 
 |Argument|Type|Description|
@@ -1004,19 +977,12 @@ GPBilling_Sku_GetSubscriptionPeriod(product_id)
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
-
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetSubscriptionPeriod(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -1026,16 +992,14 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetTitle
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the title of a given SKU (product ID) as defined on the Google Play Developer Console. You supply the product ID as a string, and the function will return a string with the product title.
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetTitle(product_id)
+GPBilling_Sku_GetTitle(product_id);
 ```
 
 |Argument|Type|Description|
@@ -1045,19 +1009,13 @@ GPBilling_Sku_GetTitle(product_id)
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetTitle(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -1067,16 +1025,14 @@ replaces_this_function()
 
 ## GPBilling_Sku_GetType
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will return the in-app purchase type of a given SKU (product ID) as defined on the Google Play Developer Console. You supply the product ID as a string, and the function will return a constant with the IAP product type (see below).
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+ > __:information_source: NOTE__  This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetType(product_id)
+GPBilling_Sku_GetType(product_id);
 ```
 
 |Argument|Type|Description|
@@ -1086,19 +1042,12 @@ GPBilling_Sku_GetType(product_id)
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
-
+> [SKU Type Constant](Constants#sku-type)
 
 ### Example
 
 ```gml
 GPBilling_Sku_GetType(product_id)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -1108,38 +1057,26 @@ replaces_this_function()
 
 ## GPBilling_Purchase_GetState
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
-
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+This function can be used to check the current state of a product purchase. You supply the unique purchase token (as a string), and the function will return one of the constants listed below to indicate the current state of the purchase.
 
 ### Syntax
 
 ```gml
-GPBilling_Purchase_GetState(purchase_token)
+GPBilling_Purchase_GetState(purchase_token);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
-|purchase_token|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
-
+|purchase_token|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The purchase token for the purchase to check.|
 
 ### Returns
 
-> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm) Description
-
+> [Purchase State Constant](Constants#purchase-state) or [Error Type Constant](Constants#error-type)
 
 ### Example
 
 ```gml
 GPBilling_Purchase_GetState(purchase_token)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -1149,38 +1086,27 @@ replaces_this_function()
 
 ## GPBilling_Purchase_GetSignature
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
-
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+This function will return a string containing the signature of the purchase data that was signed with the private key of the developer. If the function fails, then an empty string `""` will be returned.
 
 ### Syntax
 
 ```gml
-GPBilling_Purchase_GetSignature(purchase_token)
+GPBilling_Purchase_GetSignature(purchase_token);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
-|purchase_token|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
-
+|purchase_token|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The purchase token for the purchase to check.|
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 
 ### Example
 
 ```gml
 GPBilling_Purchase_GetSignature(purchase_token)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -1190,39 +1116,29 @@ replaces_this_function()
 
 ## GPBilling_Purchase_VerifySignature
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function can be used to verify a purchase before consuming or acknowledging it. You supply a JSON string plus the unique signature for a purchase. You can retrieve these details using the [`GPBilling_Purchase_GetSignature`](#gpbilling_purchase_getsignature) and [`GPBilling_Purchase_GetOriginalJson`](#gpbilling_purchase_getoriginaljson) functions, and the function will return `true` if the purchase can be verified, or `false` otherwise.
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+> __:warning: WARNING__ This form of verification **isn't truly secure** because it requires you to bundle purchase verification logic within your app. This logic becomes compromised if your app is reverse engineered. Instead we recommend that you create your own server to verify any product purchases.
 
 ### Syntax
 
 ```gml
-GPBilling_Purchase_VerifySignature(purchase_token)
+GPBilling_Purchase_VerifySignature(original_json, signature);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
-|purchase_token|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
-||[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
-
+|original_json|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The original JSON related to the purchase being verified|
+|signature|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique signature used to verify the purchase|
 
 ### Returns
 
-> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm) Description
-
+> [Boolean](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm)
 
 ### Example
 
 ```gml
 GPBilling_Purchase_VerifySignature(purchase_token)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -1232,38 +1148,28 @@ replaces_this_function()
 
 ## GPBilling_Purchase_GetOriginalJson
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
-
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+This function will return the original JSON string related to a purchase. You supply the unique purchase token (a string) and the function will return a JSON object string that can be decoded into a DS map using the [json_decode](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) function. This map will contain all the details about the given purchase. If the function fails, then an empty string `""` will be returned.
 
 ### Syntax
 
 ```gml
-GPBilling_Purchase_GetOriginalJson(purchaseToken)
+GPBilling_Purchase_GetOriginalJson(purchaseToken);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
-|purchaseToken|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|purchaseToken|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The purchase token for the purchase to check.|
 
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 
 ### Example
 
 ```gml
 GPBilling_Purchase_GetOriginalJson(purchaseToken)
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
 ```
 
 ---
@@ -1273,26 +1179,62 @@ replaces_this_function()
 
 ## GPBilling_QueryPurchasesAsync
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function replaces `GPBilling_QueryPurchases` and works in an asynchronous manner. It is used for querying the purchase state of the different products available for your game. This function should always be called before permitting any in-app purchases, preferably near the startup of the game itself. The function takes a [SKU Type Constant](Constants#sku-type) as the “type” argument:
 
-This is a single function block that can go on a module page listing several functions.
+|Constant|Value|Description|
+|---|---|---|
+|gpb_purchase_skutype_inapp|“inapp”|This constant indicates that you are querying the purchase state of consumable products.|
+|gpb_purchase_skutype_subs|“subs”|This constant indicates that you are querying the purchase state of subscription products.|
 
-> __:information_source: NOTE__ A note that can have some text, etc.
+This function will generate an Asynchronous IAP Event where the async_load DS map “**id**” key holds the constant **gpb_query_purchase_async**, a “**sku_type**” key that contains the argument provided during the function call, as well as the key “**response_json**”. This key contains a JSON object string, which – when decoded using [json_decode](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) – will contain a DS map. This map will have the key “**success**” - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key “**purchases**” (only if “success” is true).
+
+* “**success**” – This will be either `true` or `false` depending on whether the purchase query succeeded or not.
+
+* “**purchases**” – This is a DS list ID, where each entry in the list corresponds to a DS map for an individual purchase. This will be an additional key if "success" is `true`.
+
+When the “purchases” key exists, this can then be looped through (as shown in the extended example below) to get the individual DS maps with the product and purchase information. Each purchase map will contain the following keys:
+
+* “**orderId**” - Returns a unique order identifier for the transaction (a string). This identifier corresponds to the Google payments order ID.
+
+* “**packageName**” - Returns the application package from which the purchase originated (a string).
+
+* “**productId**” - Returns the product ID (SKU, a string).
+
+* “**purchaseTime**” - Returns the time the product was purchased (an integer). This is in milliseconds since the epoch (Jan 1, 1970).
+
+* “**purchaseState**” - Returns the state of purchase (an integer). Possible values are:
+
+  0. Un-Specified State
+  1. Purchased
+  2. Pending
+
+* “**purchaseToken**” - Returns a token that uniquely identifies a purchase for a given item and user pair (a string). This should be used for any server verification.
+
+* “**autoRenewing**” - Indicates whether the subscription renews automatically (boolean, will always be false for non-subscription purchases).
+
+* “**acknowledged**” - The acknowledgement state of the in-app product. Possible (integer) values are:
+
+  0. Yet to be acknowledged
+  1. Acknowledged
+
+Purchases that have been made but not consumed will have a “purchaseState” of 1 for purchased, while purchases that are in progress but not yet resolved will have a state of 2 for pending.
+
+Keep in mind that any NON-consumable purchases will also have the purchased state (1), as the Google Billing API makes no distinction between consumable and non-consumable and it’s up to you to decide when and if a purchase is consumed. However, **all purchases must be *acknowledged* within 2 days of purchase, even if they are not being consumed**. This is done automatically when a consumable is used, however for non-consumables this must be done using the function [`GPBilling_AcknowledgePurchase`](#gpbilling_acknowledgepurchase). If you do not acknowledge a purchase within 2 days, it will be refunded.
 
 ### Syntax
 
 ```gml
-GPBilling_QueryPurchasesAsync(skuType)
+GPBilling_QueryPurchasesAsync(skuType);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
-|skuType|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|skuType|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The type of product to be queried.|
 
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
+> N/A
 
 
 ### Example
@@ -1304,7 +1246,7 @@ GPBilling_QueryPurchasesAsync(skuType)
 ### Replaces
 
 ```gml
-replaces_this_function()
+GPBilling_QueryPurchases()
 ```
 
 ---
