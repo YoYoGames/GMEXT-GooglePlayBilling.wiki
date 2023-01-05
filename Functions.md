@@ -4,27 +4,24 @@
 
 ## GPBilling_Init
 
-This function will initialize the Google Play Billing API.
+This function will initialize the Google Play Billing API. As the extension's Init function it is called automatically by default.
 
-### Changes
-
-This function **will not be called automatically anymore** and must be manually called before any other Billing API functions.
+> __:information_source: NOTE__ This function only needs to be called once to initialize the API. Subsequent calls to the function won't do anything.
 
 ### Syntax
 
 ```gml
-GPBilling_Init()
+GPBilling_Init();
 ```
 
 ### Returns
 
 > N/A
 
-
 ### Example
 
 ```gml
-N/A
+GPBilling_Init();
 ```
 
 ---
@@ -34,11 +31,18 @@ N/A
 
 ## GPBilling_ConnectToStore
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
+This function will attempt to connect the Google Play Billing API with the Play Store.
 
-This is a single function block that can go on a module page listing several functions.
+When you call this function, it will return one the constants listed below to inform you of the status of the connection attempt.
 
-> __:information_source: NOTE__ A note that can have some text, etc.
+This function **must be called before calling any other IAP functions** and the return status should be **gpb_no_error**. This does not, however, mean that the Store is available, only that the connection *attempt* has been successful. Before you can successfully define, query or purchase any products, you must ensure that the connection is valid.
+
+To check the availability of the Play Store, the function will also trigger one of two callbacks in the [**Asynchronous IAP Event**](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) (when the initial returned status is **gpb_no_error**). In this event, the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map will have the following constants returned for the “**id**” key:
+
+|Constant|Value|Description|
+|---|---|---|
+|gpb_store_connect|2005|The API has connected to the Google Play store.|
+|gpb_store_connect_failed|2006|The API has failed to connect to the Google Play store.|
 
 ### Syntax
 
@@ -46,24 +50,47 @@ This is a single function block that can go on a module page listing several fun
 GPBilling_ConnectToStore();
 ```
 
-This function will attempt to connect the Google Play Billing API with the Play store. When you call this function, it will return one the constants listed below to inform you of the status of the connection attempt. This function **must be called before calling any other IAP functions** and the return status should be **gpb_no_error**. This does not, however, mean that the Store is available, only that the connection *attempt* has been successful. Before you can successfully define, query or purchase any products, you must ensure that the connection is valid.
-
-To check the availability of the Play Store, the function will also trigger one of two callbacks in the [**Asynchronous IAP Event**](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) (when the initial returned status is **gpb_no_error**). In this event, the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map will have the following constants returned for the “**id**” key:
-
-|Constant|Actual Value|Description|
-|---|---|---|
-|gpb_store_connect|2005|The API has connected to the Google Play store.|
-|gpb_store_connect_failed|2006|The API has failed to connect to the Google Play store.|
-
 ### Returns
 
-> [Error Type constant](Constants#error-type)
+> [Error Type Constant](Constants#error-type) (`gpb_error_unknown` or `gpb_no_error`)
 
 ### Example
 
+In this extended example, we first send an API request to connect to the store in some event. This would normally be done in the Create Event of a dedicated controller object that is one of the first things created in your game:
+
 ```gml
-GPBilling_ConnectToStore()
+global.IAP_Enabled = false;
+var _init = GPBilling_ConnectToStore();
+if _init == gpb_error_unknown
+    {
+    show_debug_message(“ERROR - Billing API Has Not Connected!”);
+    alarm[0] = room_speed * 10;
+    }
 ```
+
+> __:information_source: NOTE__ If the connection request has failed, then we can – for example - call an [alarm](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Asset_Management/Instances/Instance_Variables/alarm.htm), where we can call this same code again to test for store connection periodically.
+
+Assuming the API has correctly requested a store connection, it will trigger an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where you can check to see if the API has successfully connected to the Google Play Store or not:
+
+```gml
+var _eventId = async_load[? "id"];
+switch (_eventId)
+    {
+    case gpb_store_connect:
+        // Store has connected so here you would generally add the products
+        global.IAP_Enabled = true;
+        GPBilling_AddProduct(global.IAP_PurchaseID[0]);
+        GPBilling_AddSubscription(global.IAP_PurchaseID[1]);
+        // Etc…
+        break;
+    case gpb_store_connect_failed:
+        // Store has failed to connect, so try again periodically
+        alarm[0] = room_speed * 10;
+        break;
+    }
+```
+
+In the above example, if the store connection fails, you’ll see we call an alarm event, setting it to count down 10 seconds. In this event we can then try to initialise the store once more using the same code that we have in the Create Event, shown above.
 
 ---
 <a id="top"></a>
@@ -72,24 +99,34 @@ GPBilling_ConnectToStore()
 
 ## GPBilling_IsStoreConnected
 
-This function will check to see if the Google Play Billing API currently has a connection to the Google Play Store. The function will return true if it has and false if it hasn't. Note that if there is no connection, **you should not permit any further Google Play Billing API function calls** and you could also disable or hide any purchase options for the user in your game UI until connection has been re-established.
+This function will check to see if the Google Play Billing API currently has a connection to the Google Play Store. The function will return `true` if it has and `false` if it hasn't.
+
+> __:information_source: NOTE__ If there is no connection, **you should not permit any further Google Play Billing API function calls** and you could also disable or hide any purchase options for the user in your game UI until connection has been re-established.  
 In general, you should always call this function and check connectivity before doing any interactions with the Billing API.
 
 ### Syntax
 
 ```gml
-GPBilling_IsStoreConnected()
+GPBilling_IsStoreConnected();
 ```
 
 ### Returns
 
-> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm) Description
-
+> [Boolean](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm)
 
 ### Example
 
 ```gml
-GPBilling_IsStoreConnected()
+/// Left Mouse Released event
+if GPBilling_IsStoreConnected() && global.IAP_Enabled == true
+    {
+    GPBilling_PurchaseProduct(global.IAP_PurchaseID[0]);
+    }
+else
+    {
+    global.IAP_Enabled == false;
+    alarm[0] = room_speed * 10;
+    }
 ```
 
 ---
@@ -99,36 +136,23 @@ GPBilling_IsStoreConnected()
 
 ## GPBilling_GetStatus
 
-Description of the function and its intended use. Links like this [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm).
 
-This is a single function block that can go on a module page listing several functions.
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+This function returns the status of the Google Play Billing extension.
 
 ### Syntax
 
 ```gml
-GPBilling_GetStatus()
+GPBilling_GetStatus();
 ```
-
-
-
 
 ### Returns
 
-> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm) Description
-
+> [Error Type Constant](Constants#error-type) (one of `gpb_no_error`, `gpb_error_not_initialised` or `gpb_error_no_skus`)
 
 ### Example
 
 ```gml
-GPBilling_GetStatus()
-```
-
-### Replaces
-
-```gml
-replaces_this_function()
+GPBilling_GetStatus();
 ```
 
 ---
@@ -139,8 +163,9 @@ replaces_this_function()
 ## GPBilling_AddProduct
 
 This function can be used to add a **consumable** product to the internal product list for purchase. You supply the Product ID (as a string, the same as the product ID on the Google Play Console for the game), and the function will return one of the constants listed below.
-For subscription products, you should be using the function [GPBilling_AddSubscription](#gpbilling_addsubscription).
-> __:information_source: NOTE__ There is no difference between a consumable and a non-consumable product as far as the API is concerned. So, for non-consumable IAPs – like a “no ads” IAP, for example – you simply don’t call the [GPBilling_ConsumeProduct](#gpbilling_consumeproduct) function on it. However, non-consumables should still be acknowledged using the [GPBilling_AcknowledgePurchase](#gpbilling_acknowledgepurchase) function when purchased.
+For subscription products, you should be using the function [`GPBilling_AddSubscription`](#gpbilling_addsubscription).
+
+> __:information_source: NOTE__ There is no difference between a consumable and a non-consumable product as far as the API is concerned. So, for non-consumable IAPs – like a “no ads” IAP, for example – you simply don’t call the [`GPBilling_ConsumeProduct`](#gpbilling_consumeproduct) function on it. However, non-consumables should still be acknowledged using the [`GPBilling_AcknowledgePurchase`](#gpbilling_acknowledgepurchase) function when purchased.
 
 ### Syntax
 
@@ -159,7 +184,7 @@ GPBilling_AddProduct(product_id);
 ### Example
 
 ```gml
-GPBilling_AddProduct(product_id)
+GPBilling_AddProduct(product_id);
 ```
 
 ---
@@ -171,7 +196,7 @@ GPBilling_AddProduct(product_id)
 
 This function can be used to add a subscription product to the internal product list for purchase. You supply the Product ID (as a string, the same as the product ID on the Google Play console for the game), and the function will return one of the constants listed below.
 
-For consumable products, you should be using the function [GPBilling_AddProduct](#gpbilling_addproduct).
+For consumable products, you should be using the function [`GPBilling_AddProduct`](#gpbilling_addproduct).
 
 ### Syntax
 
@@ -304,7 +329,7 @@ This function will send a purchase request to the Billing API and attempt to pur
 
 The Async IAP Event callback will return the async_load DS map, which will contain an “id” key with the constant gpb_iap_receipt for a purchase request, as well as the key “response_json”, which will contain a JSON formatted string with the purchase data. This JSON can then be decoded using the function [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) and parsed to retrieve the different elements of the purchase data.
 
-The decoded JSON will be a DS map with two keys: “success” – which will be true or false depending on whether the purchase request was successful – and “purchases” (this will not exist if the “success” key returns false). The value held in the “purchases” key will be a DS list ID, where each list entry corresponds to an individual purchase DS map, so you should iterate through the list and parse the map data from each entry.
+The decoded JSON will be a DS map with two keys: “success” – which will be true or false depending on whether the purchase request was successful – and “purchases” (this will not exist if the “success” key returns `false`). The value held in the “purchases” key will be a DS list ID, where each list entry corresponds to an individual purchase DS map, so you should iterate through the list and parse the map data from each entry.
 
 The DS map for each individual purchase will contain the following keys:
 
@@ -428,7 +453,7 @@ GPBilling_PurchaseSubscription(product_id)
 
 The “**response_json**” apart from the “**responseCode**” also has the corresponding “**purchaseToken**” information.
 
-This function will acknowledge a purchase or subscription. When you receive notification that a purchase has been made, it needs to be acknowledged with the Google servers within 2 days otherwise it is refunded. This is done automatically for consumable purchases when you call the function GPBilling_ConsumeProduct(), but for non-consumable and subscriptions, you must call this function to let Google know the purchase has been received correctly.
+This function will acknowledge a purchase or subscription. When you receive notification that a purchase has been made, it needs to be acknowledged with the Google servers within 2 days otherwise it is refunded. This is done automatically for consumable purchases when you call the function [`GPBilling_ConsumeProduct`](#gpbilling_consumeproduct), but for non-consumable and subscriptions, you must call this function to let Google know the purchase has been received correctly.
 
 On calling the function initially, it will return one of the constants listed below to inform you of the request status, and if this is gpb_no_error then an Asynchronous IAP Event will be triggered where the async_load DS map will have the key “id” which will correspond to the extension constant gpb_acknowledge_purchase_response. Additionally, the map will have the key “response_json” which will be a JSON string that can be converted into a DS map using the [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) function.
 
@@ -1076,7 +1101,7 @@ GPBilling_Purchase_GetState(purchase_token);
 ### Example
 
 ```gml
-GPBilling_Purchase_GetState(purchase_token)
+GPBilling_Purchase_GetState(purchase_token);
 ```
 
 ---
