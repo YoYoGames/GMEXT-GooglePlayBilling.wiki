@@ -19,10 +19,10 @@
 |Constant|Description|Value|
 |---|---|---|
 |gpb_error_unknown|An unknown error occurred|-1|
-|gpb_no_error|No error occurred|0|
-|gpb_error_not_initialised|The API isn't initialized|1|
-|gpb_error_no_skus|No SKUs are defined|2|
-|gpb_error_selected_sku_list_empty|The selected SKU list is empty|3|
+|gpb_no_error|The Billing API has been initialised correctly.|0|
+|gpb_error_not_initialised|The Billing API has not been initialised before calling this function.|1|
+|gpb_error_no_skus|There are no SKUs in the product list or subscription list.|2|
+|gpb_error_selected_sku_list_empty|You have tried to purchase a subscription when there is no subscription in the list (although there may be products in the list)|3|
 
 ## Purchase State
 

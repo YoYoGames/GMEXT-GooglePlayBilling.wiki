@@ -371,7 +371,7 @@ GPBilling_QuerySubscriptions();
 
 ### Example
 
-The following code is being called from the Asynchronous IAP Event when it has been triggered by the function [`GPBilling_ConnectToStore`](#gpbilling_connecttostore).
+The following code is being called from the [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) when it has been triggered by the function [`GPBilling_ConnectToStore`](#gpbilling_connecttostore).
 
 ```gml
 var _eventId = async_load[? “id”];
@@ -421,15 +421,15 @@ case gpb_subscription_data_response:
 
 ## GPBilling_PurchaseProduct
 
-This function will send a purchase request to the Billing API and attempt to purchase the product with the given ID. The ID value should be a string and is the product identifier name on the Google Play console, for example “buy_100_gold”. The function will return one of the constants listed below to indicate the initial status of the purchase request, and then an Asynchronous IAP Event will be triggered with the callback.
+This function will send a purchase request to the Billing API and attempt to purchase the product with the given ID. The ID value should be a string and is the product identifier name on the Google Play console, for example “buy_100_gold”. The function will return one of the constants listed below to indicate the initial status of the purchase request, and then an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered with the callback.
 
-The Async IAP Event callback will return the async_load DS map, which will contain an “id” key with the constant gpb_iap_receipt for a purchase request, as well as the key “response_json”, which will contain a JSON formatted string with the purchase data. This JSON can then be decoded using the function [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) and parsed to retrieve the different elements of the purchase data.
+The Async IAP Event callback will return the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map, which will contain an “**id**” key with the constant `gpb_iap_receipt` for a purchase request, as well as the key “**response_json**”, which will contain a JSON formatted string with the purchase data. This JSON can then be decoded using the function [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) and parsed to retrieve the different elements of the purchase data.
 
-The decoded JSON will be a DS map with two keys: “success” – which will be true or false depending on whether the purchase request was successful – and “purchases” (this will not exist if the “success” key returns `false`). The value held in the “purchases” key will be a DS list ID, where each list entry corresponds to an individual purchase DS map, so you should iterate through the list and parse the map data from each entry.
+The decoded JSON will be a DS map with two keys: “**success**” – which will be `true` or `false` depending on whether the purchase request was successful – and “**purchases**” (this will not exist if the “success” key returns `false`). The value held in the “purchases” key will be a DS list ID, where each list entry corresponds to an individual purchase DS map, so you should iterate through the list and parse the map data from each entry.
 
 The DS map for each individual purchase will contain the following keys:
 
-* “**orderId**” - Returns a unique order identifier for the transaction (a string). This identifier corresponds to the Google payments order ID.
+* “**orderId**” - Returns a unique order identifier for the transaction (a string). This identifier corresponds to the Google Payments order ID.
 
 * “**packageName**” - Returns the application package from which the purchase originated (a string).
 
@@ -437,7 +437,8 @@ The DS map for each individual purchase will contain the following keys:
 
 * “**purchaseTime**” - Returns the time the product was purchased (an integer). This is in milliseconds since the epoch (Jan 1, 1970).
 
-* “purchaseState” - Returns the state of purchase (an integer). Possible values are:
+* “**purchaseState**” - Returns the state of purchase (an integer). Possible values are:
+
   0. Un-Specified State
   1. Purchased
   2. Pending
@@ -447,17 +448,16 @@ The DS map for each individual purchase will contain the following keys:
 * “**autoRenewing**” - Indicates whether the subscription renews automatically (boolean, will always be false for non-subscription purchases).
 
 * “**acknowledged**” - The acknowledgement state of the in-app product. Possible values are:
+
   0. Yet to be acknowledged
   1. Acknowledged
 
-Keep in mind that any NON-consumable purchases will also have the purchased state (1), as the Google Billing API makes no distinction between consumable and non-consumable and it’s up to you to decide when and if a purchase is consumed. However, **all purchases must be *acknowledged* within 2 days of purchase**, even if they are not being consumed. This is done automatically when a consumable is used, however for non-consumables this must be done using the function [GPBilling_AcknowledgePurchase](#gpbilling_acknowledgepurchase). If you do not acknowledge a purchase within 2 days, it will be refunded. 
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+Keep in mind that any NON-consumable purchases will also have the purchased state (1), as the Google Billing API makes no distinction between consumable and non-consumable and it’s up to you to decide when and if a purchase is consumed. However, **all purchases must be *acknowledged* within 2 days of purchase**, even if they are not being consumed. This is done automatically when a consumable is used, however for non-consumables this must be done using the function [`GPBilling_AcknowledgePurchase`](#gpbilling_acknowledgepurchase). If you do not acknowledge a purchase within 2 days, it will be refunded. 
 
 ### Syntax
 
 ```gml
-GPBilling_PurchaseProduct(product_id)
+GPBilling_PurchaseProduct(product_id);
 ```
 
 |Argument|Type|Description|
@@ -468,11 +468,65 @@ GPBilling_PurchaseProduct(product_id)
 
 > [Error Type Constant](Constants#error-type)
 
+|Constant|Error Code|Description|
+|---|---|---|
+|gpb_error_not_initialised|1|The Billing API has not been initialised before calling this function.|
+|gpb_error_no_skus|2|There are no SKUs in the product list nor the subscription list.|
+|gpb_error_selected_sku_list_empty|3|You have tried to purchase a product when there is no product in the list (although there may be subscriptions in the list)|
+|gpb_no_error|0|The Billing API has been initialised correctly.|
+
 ### Example
 
+The following code would be used in (for example, but not limited to) a mouse pressed event to purchase a product:
+
 ```gml
-GPBilling_PurchaseProduct(product_id)
+if GPBilling_StoreIsConnected()
+    {
+    var _chk = GPBilling_PurchaseProduct(global.IAP_PurchaseID[0]);
+    if _chk != gpb_no_error
+        {
+        // Purchase unavailable, add failsafe code if required
+        }
+    }
 ```
+
+You would then have something like the following code in the [IAP Asynchronous Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) to deal with the purchase callback.
+
+> __:information_source: NOTE__ The following code shows a simple purchase verification scheme, however you should ideally verify the purchase with an http call to your server, supplying the returned token string, and then consume the purchase when you receive verification in the [Asynchronous HTTP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/HTTP.htm).
+
+```gml
+var _eventId = async_load[? "id"];
+switch (eventId)
+    {
+    case gpb_iap_receipt:
+        var _json = async_load[? "response_json"];
+        var _map = json_decode(_json);
+        if _map[? “success”] == true
+            {
+            if ds_map_exists(_map, "purchases")
+                {
+                var _plist = ds_map_find_value(_map, "purchases");
+                for (var i = 0; i < ds_list_size(purchases);  ++i;)
+                    {
+                    var _pmap = _plist[| i];
+                    var _ptoken = _pmap[? "purchaseToken"];
+                    var _sig = GPBilling_Purchase_GetSignature(_ptoken);
+                    var _pjson = GPBilling_Purchase_GetOriginalJson(_ptoken);
+                    if GPBilling_Purchase_VerifySignature(_pjson, _sig)
+                        {
+                        GPBilling_ConsumeProduct(_ptoken);
+                        ds_list_add(global.CurrentTokens, _ptoken);
+                        ds_list_add(global.CurrentProducts, _pmap[? "productId"]);
+                        }
+                    }
+                }
+            }
+        ds_map_destroy(_map);
+        break;
+    }
+```
+
+> __:information_source: NOTE__ We store the purchase tokens and product IDs of those products we consume or acknowledge in global ds lists. This is done so that we can track the purchases correctly when the consumed or acknowledged response comes back (see the functions [`GPBilling_AcknowledgePurchase`](#gpbilling_acknowledgepurchase) and [`GPBilling_ConsumeProduct`](#gpbilling_consumeproduct) for more details)
 
 ---
 <a id="top"></a>
@@ -481,15 +535,15 @@ GPBilling_PurchaseProduct(product_id)
 
 ## GPBilling_PurchaseSubscription
 
-This function will send a subscription purchase request to the Billing API and attempt to subscribe to the product with the given ID. The ID value should be a string and is the subscription identifier name on the Google Play console, for example “improved_version”. The function will return one of the constants listed below to indicate the initial status of the subscription request, and then an Asynchronous IAP Event will be triggered with the callback.
+This function will send a subscription purchase request to the Billing API and attempt to subscribe to the product with the given ID. The ID value should be a string and is the subscription identifier name on the Google Play console, for example “improved_version”. The function will return one of the constants listed below to indicate the initial status of the subscription request, and then an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered with the callback.
 
-The Async IAP Event callback will return the async_load DS map, which will contain an “id” key with the constant gpb_iap_receipt for a purchase request, as well as the key “response_json”, which will contain a JSON formatted string with the purchase data. This JSON can then be decoded using the function [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) and parsed to retrieve the different elements of the purchase data.
+The Async IAP Event callback will return the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map, which will contain an “**id**” key with the constant `gpb_iap_receipt` for a purchase request, as well as the key “**response_json**”, which will contain a JSON formatted string with the purchase data. This JSON can then be decoded using the function [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) and parsed to retrieve the different elements of the purchase data.
 
-The decoded JSON will be a DS map with two keys: “success” – which will be true or false depending on whether the purchase request was successful – and “purchases” (this will not exist if the “success” key returns false). The value held in the “purchases” key will be a DS list ID, where each list entry corresponds to an individual purchase DS map, so you should iterate through the list and parse the map data from each entry.
+The decoded JSON will be a DS map with two keys: “**success**” – which will be `true` or `false` depending on whether the purchase request was successful – and “**purchases**” (this will not exist if the “success” key returns `false`). The value held in the “purchases” key will be a DS list ID, where each list entry corresponds to an individual purchase DS map, so you should iterate through the list and parse the map data from each entry.
 
 The DS map for each individual purchase will contain the following keys:
 
-* “**orderId**” - Returns a unique order identifier for the transaction (a string). This identifier corresponds to the Google payments order ID.
+* “**orderId**” - Returns a unique order identifier for the transaction (a string). This identifier corresponds to the Google Payments order ID.
 
 * “**packageName**” - Returns the application package from which the purchase originated (a string).
 
@@ -498,30 +552,32 @@ The DS map for each individual purchase will contain the following keys:
 * “**purchaseTime**” - Returns the time the subscription was purchased (an integer). This is in milliseconds since the epoch (Jan 1, 1970).
 
 * “**purchaseState**” - Returns the state of purchase (an integer). Possible values are:
+
   0. Un-Specified State
   1. Purchased
   2. Pending
 
 * “**purchaseToken**” - Returns a token that uniquely identifies a subscription purchase for a given item and user pair (a string). This should be used for any server verification.
 
-* “**autoRenewing**” - Indicates whether the subscription renews automatically (boolean, will always be false for non-subscription purchases).
+* “**autoRenewing**” - Indicates whether the subscription renews automatically (boolean, will always be `false` for non-subscription purchases).
 
 * “**acknowledged**” - The acknowledgement state of the subscription. Possible values are:
+
   0. Yet to be acknowledged
   1. Acknowledged
 
-> __:information_source: NOTE__ Keep in mind that **all subscription purchases must be *acknowledged* within 2 days of purchase**, using the function [GPBilling_AcknowledgePurchase](#gpbilling_acknowledgepurchase). If you do not acknowledge a purchase within 2 days, it will be refunded. 
+> __:information_source: NOTE__ Keep in mind that **all subscription purchases must be *acknowledged* within 2 days of purchase**, using the function [`GPBilling_AcknowledgePurchase`](#gpbilling_acknowledgepurchase). If you do not acknowledge a purchase within 2 days, it will be refunded. 
 
 > __:information_source: NOTE__ After the initial purchase, the subscription will be renewed automatically by Google, and all you have to do is query the subscription state each time the game starts to unlock or block any additional content as required.
 
 > __:information_source: IMPORTANT__ Setting up and using subscriptions requires an external server to be able to communicate with your app and with the Google Play servers for verification and other purposes. This is outside of the scope of this documentation and instead we refer you to the following documents:
-  * [Google Developer Docs: Add Subscription-Specific Features](https://developer.android.com/google/play/billing/billing_subscriptions)
-  * [Google Developer Docs: Verify A Purchase On A Server](https://developer.android.com/google/play/billing/billing_library_overview#Verify-purchase)
+ > * [Google Developer Docs: Add Subscription-Specific Features](https://developer.android.com/google/play/billing/billing_subscriptions)
+ > * [Google Developer Docs: Verify A Purchase On A Server](https://developer.android.com/google/play/billing/billing_library_overview#Verify-purchase)
 
 ### Syntax
 
 ```gml
-GPBilling_PurchaseSubscription(product_id)
+GPBilling_PurchaseSubscription(product_id);
 ```
 
 |Argument|Type|Description|
@@ -532,11 +588,68 @@ GPBilling_PurchaseSubscription(product_id)
 
 > [Error Type Constant](Constants#error-type)
 
+|Constant|Error Code|Description|
+|---|---|---|
+|gpb_error_not_initialised|1|The Billing API has not been initialised before calling this function.|
+|gpb_error_no_skus|2|There are no SKUs in the product list or subscription list.|
+|gpb_error_selected_sku_list_empty|3|You have tried to purchase a subscription when there is no subscription in the list (although there may be products in the list)|
+|gpb_no_error|0|The Billing API has been initialised correctly.|
+
 ### Example
 
+The following code would be used in (for example, but not limited to) a mouse pressed event to purchase a product:
+
 ```gml
-GPBilling_PurchaseSubscription(product_id)
+if GPBilling_StoreIsConnected()
+    {
+    var _chk = GPBilling_PurchaseSubscription(global.IAP_PurchaseID[0]);
+    if _chk != gpb_no_error
+        {
+        // Purchase unavailable, add failsafe code if required
+        }
+    }
 ```
+
+You would then have something like the following code in the [IAP Asynchronous Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) to deal with the purchase callback.
+
+> __:information_source: NOTE__ The following code shows a simple purchase verification scheme, however you should ideally verify the purchase with an http call to your server, supplying the returned token string, and then consume the purchase only  when you receive verification in the Asynchronous HTTP Event.
+
+```gml
+var _eventId = async_load[? "id"];
+switch (eventId)
+    {
+    case gpb_iap_receipt:
+        var _json = async_load[? "response_json"];
+        var _map = json_decode(_json);
+        if _map[? “success”] == true
+            {
+            if ds_map_exists(_map, "purchases")
+                {
+                var _plist = ds_map_find_value(_map, "purchases");
+                for (var i = 0; i < ds_list_size(purchases);  ++i;)
+                    {
+                    var _pmap = _plist[| i];
+                    var _ptoken = _pmap[? "purchaseToken"];
+                    var _sig = GPBilling_Purchase_GetSignature(_ptoken);
+                    ds_list_add(global.CurrentTokens, _ptoken);
+                    ds_list_add(global.CurrentProduct, _pmap[? “productId”]);
+                    // SERVER VERIFICATION CODE HERE
+                    // Here you would send the token and signature to
+                    // your servers for verification with the Google 
+                    // Play API and then return the result, which would 
+                    // then be received in an Asynchronous HTTP event.
+                    // Once received, the subscription can then
+                    // be acknowledged, and content/bonuses etc…
+                    // can be unlocked in your game
+                    }
+                }
+            }
+        ds_map_destroy(_map);
+        break;
+    }
+```
+
+> __:information_source: NOTE__ We store the purchase tokens and product IDs of those products we consume or acknowledge in global ds lists. This is done so that we can track the purchases correctly when the consumed or acknowledged response comes back (see the functions [`GPBilling_AcknowledgePurchase`](#gpbilling_acknowledgepurchase) and [`GPBilling_ConsumeProduct`](#gpbilling_consumeproduct) for more details)
 
 ---
 <a id="top"></a>
@@ -549,24 +662,26 @@ GPBilling_PurchaseSubscription(product_id)
 
 The “**response_json**” apart from the “**responseCode**” also has the corresponding “**purchaseToken**” information.
 
-This function will acknowledge a purchase or subscription. When you receive notification that a purchase has been made, it needs to be acknowledged with the Google servers within 2 days otherwise it is refunded. This is done automatically for consumable purchases when you call the function [`GPBilling_ConsumeProduct`](#gpbilling_consumeproduct), but for non-consumable and subscriptions, you must call this function to let Google know the purchase has been received correctly.
+### Description
 
-On calling the function initially, it will return one of the constants listed below to inform you of the request status, and if this is gpb_no_error then an Asynchronous IAP Event will be triggered where the async_load DS map will have the key “id” which will correspond to the extension constant gpb_acknowledge_purchase_response. Additionally, the map will have the key “response_json” which will be a JSON string that can be converted into a DS map using the [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) function.
+This function will acknowledge a purchase or subscription.
 
-The decoded JSON will be a DS map which will have a key “responseCode”, which can be checked before proceeding to deal with the acknowledgement response and also a reference to the purchase token (under the key “purchaseToken”). This key will have one of the following integer values:
+When you receive notification that a purchase has been made, it needs to be acknowledged with the Google servers within 2 days otherwise it is refunded. This is done automatically for consumable purchases when you call the function [`GPBilling_ConsumeProduct`](#gpbilling_consumeproduct), but for non-consumable and subscriptions, you must call this function to let Google know the purchase has been received correctly.
+
+On calling the function initially, it will return one of the constants listed below to inform you of the request status, and if this is `gpb_no_error` then an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered where the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map will have the key “**id**” which will correspond to the extension constant `gpb_acknowledge_purchase_response`. Additionally, the map will have the key “**response_json**” which will be a JSON string that can be converted into a DS map using the [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) function.
+
+The decoded JSON will be a DS map which will have a key “**responseCode**”, which can be checked before proceeding to deal with the acknowledgement response and also a reference to the purchase token (under the key “**purchaseToken**”). This key will have one of the following integer values:
 
 * -3 - The request has reached the maximum timeout before Google Play responds
 * -2 – Requested feature is not supported by Play Store on the current device.
 * -1 – The Play Store service is not connected currently
-* 0 – Success
-* 1 – User has cancelled the action
-* 2 – Network connection is down 
-* 4 – Requested product is not available for purchase
-* 6 – Fatal error during the API action
-* 7 – Failure to purchase since item is already owned
-* 8 – Failure to consume since item is not owned
-
-> __:information_source: NOTE__ A note that can have some text, etc.
+*  0 – Success
+*  1 – User has cancelled the action
+*  2 – Network connection is down 
+*  4 – Requested product is not available for purchase
+*  6 – Fatal error during the API action
+*  7 – Failure to purchase since item is already owned
+*  8 – Failure to consume since item is not owned
 
 ### Syntax
 
@@ -581,12 +696,46 @@ GPBilling_AcknowledgePurchase(purchase_token);
 
 ### Returns
 
-> [Error Type Constant](Constants#error-type)
+> [Error Type Constant](Constants#error-type) (`gpb_no_error` or `gpb_error_unknown`)
 
 ### Example
 
+This example shows how you’d deal with the callback in the [Asynchronous IAP event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) for an acknowledged product (for an example of when the [`GPBilling_AcknowledgePurchase`](#gpbilling_acknowledgepurchase) function should be called, see the Example for the function  [`GPBilling_PurchaseSubscription`](#gpbilling_purchasesubscription)):
+
 ```gml
-GPBilling_AcknowledgePurchase(purchase_token)
+var _eventId = async_load[? "id"];
+switch (eventId)
+    {
+    case gpb_acknowledge_purchase_response:
+        var _map = json_decode(async_load[? “response_json”]);
+        var _num = -1;
+        if map[? “responseCode”] == 0
+            {
+            var _sz = ds_list_size(global.CurrentProducts);
+            for (var i = 0; i < _sz; ++i;)
+                {
+                if global.CurrentProducts[| i] == global.IAP_ProductID[0]
+                    {
+                    global.NoAds = true;
+                    _num = i;
+                    break;
+                    }
+                // Add further checks for other products here…
+                }
+            if _num > -1
+                {
+                ds_list_delete(global.CurrentProducts, _num);
+                ds_list_delete(global.CurrentTokens, _num);
+                }
+            }
+        else
+            {
+            // Parse the other response codes here
+            // and react appropriately
+            }
+        ds_map_destroy(_map);
+        break;
+    }
 ```
 
 ---
@@ -602,11 +751,11 @@ The “**response_json**” apart from the “**responseCode**” also has the c
 
 ### Description
 
-This function will consume a purchase. When you receive notification that a purchase has been made, it needs to be consumed or acknowledged with the Google servers within 2 days otherwise it is refunded. Consumable purchases are acknowledged automatically when you call this function, but for non-consumable and subscription purchases, see the function GPBilling_AcknowledgePurchase().
+This function will consume a purchase. When you receive notification that a purchase has been made, it needs to be consumed or acknowledged with the Google servers within 2 days otherwise it is refunded. Consumable purchases are acknowledged automatically when you call this function, but for non-consumable and subscription purchases, see the function [`GPBilling_AcknowledgePurchase`](#gpbilling_acknowledgepurchase).
 
-On calling the function initially, it will return one of the constants listed below to inform you of the request status, and if this is gpb_no_error then an Asynchronous IAP Event will be triggered where the async_load DS map will have the key “id” which will correspond to the extension constant  gpb_product_consume_response. Additionally, the map will have the key “response_json” which will be a JSON string that can be converted into a DS map using the [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) function.
+On calling the function initially, it will return one of the constants listed below to inform you of the request status, and if this is `gpb_no_error` then an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered where the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map will have the key “**id**” which will correspond to the extension constant `gpb_product_consume_response`. Additionally, the map will have the key “**response_json**” which will be a JSON string that can be converted into a DS map using the [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) function.
 
-The decoded JSON will be a DS map which will have either the key “responseCode” (if there is an error) or the key “purchaseToken“, which will be the purchase token string of the consumed product and also a reference to the purchase token (under the key “purchaseToken”).
+The decoded JSON will be a DS map which will have either the key “**responseCode**” (if there is an error) or the key “**purchaseToken**“, which will be the purchase token string of the consumed product and also a reference to the purchase token (under the key “purchaseToken”).
 
 If you have the “responseCode” key, then it can be checked for one of the following integer values:
 
@@ -624,22 +773,57 @@ If you have the “responseCode” key, then it can be checked for one of the fo
 ### Syntax
 
 ```gml
-GPBilling_ConsumeProduct(purchase_token)
+GPBilling_ConsumeProduct(purchase_token);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
 |purchase_token|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique string token for the purchase being acknowledged.|
 
-
 ### Returns
 
-> [Error Type Constant](Constants#error-type)
+> [Error Type Constant](Constants#error-type) (`gpb_no_error` or `gpb_error_unknown`)
 
 ### Example
 
+This example shows how you’d deal with the callback in the [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) for a consumed product (for an example of when the [`GPBilling_ConsumeProduct`](#gpbilling_consumeproduct) function should be called, see the Example for the function [`GPBilling_PurchaseProduct`](#gpbilling_purchaseproduct)):
+
 ```gml
-GPBilling_ConsumeProduct(purchase_token)
+var _eventId = async_load[? "id"];
+switch (eventId)
+    {
+    case gpb_product_consume_response:
+        var _map = json_decode(async_load[? “response_json”]);
+        var _num = -1;
+        if ds_map_exists(_map, “purchaseToken”) 
+            {
+            for (var i = 0; i < ds_list_size(global.CurrentTokens); ++i;)
+                {
+                if _map[? “purchaseToken”] == global.CurrentTokens[| i]
+                    {
+                    if global.CurrentProducts[| i] == global.IAP_ProductID[0]
+                        {
+                        global.Gold += 500;
+                        _num = i;
+                        break;
+                        }
+                    // Check any other products here…
+                    }
+                }
+            if _num > -1
+                {
+                ds_list_delete(global.CurrentProducts, _num);
+                ds_list_delete(global.CurrentTokens, _num);
+                }
+            }
+        else
+            {
+            // Parse the error response codes here
+            // and react appropriately
+            }
+        ds_map_destroy(_map);
+        break;
+    }
 ```
 
 ---
@@ -1331,7 +1515,7 @@ When the “purchases” key exists, this can then be looped through (as shown i
 
 * “**purchaseToken**” - Returns a token that uniquely identifies a purchase for a given item and user pair (a string). This should be used for any server verification.
 
-* “**autoRenewing**” - Indicates whether the subscription renews automatically (boolean, will always be false for non-subscription purchases).
+* “**autoRenewing**” - Indicates whether the subscription renews automatically (boolean, will always be `false` for non-subscription purchases).
 
 * “**acknowledged**” - The acknowledgement state of the in-app product. Possible (integer) values are:
 
@@ -1357,17 +1541,92 @@ GPBilling_QueryPurchasesAsync(skuType);
 
 > N/A
 
-
 ### Example
 
+For this example, we would first want to connect to the store, then add products and then query the product status, before checking the purchase state of each product. So, for example, we’d have a Create Event like this:
+
 ```gml
-GPBilling_QueryPurchasesAsync(skuType)
+global.IAP_Enabled = false;
+var _init = GPBilling_ConnectToStore();
+if _init == gpb_error_unknown
+{
+    show_debug_message(“ERROR - Billing API Has Not Connected!”);
+    alarm[0] = room_speed * 10;
+}
 ```
+
+Assuming the API has correctly requested a store connection, it will trigger an [`Asynchronous IAP Event`](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where you can check to see if the API has successfully connected to the Google Play Store or not, and then add each of the products that you want to be available to the user, and then query the product details:
+
+```gml
+var _eventId = async_load[? "id"];
+switch (_eventId)
+{
+    case gpb_store_connect:
+        global.IAP_Enabled = true;
+        GooglePlayBilling_AddProduct(global.IAP_PurchaseID[0]);
+        GooglePlayBilling_AddProduct(global.IAP_PurchaseID[1]);
+        GPBilling_QueryProducts();
+        break;
+}
+```
+
+The query products function will then trigger another Asynchronous IAP event, and we can add another case to our switch statement where we can check the state of any purchases from those that we’ve added, and consume or acknowledge any purchased product as required:
+
+```gml
+case gpb_product_data_response:
+    if async_load[? “success”] == true
+    {
+        GPBilling_QueryPurchasesAsync();
+    }
+    break;
+case gpb_query_purchase_async:
+    if async_load[? “success”] == true
+    {
+        var _json = async_load[? “response_json”];
+        var _jsonmap = json_decode(_json);
+        if _jsonmap[? “success”] == true
+        {
+            var _list = _jsonmap[? "purchases"];
+            for (var i = 0; i < ds_list_size(_list); ++i;)
+            {
+                var _map = _list[| i];
+                if _map[? “purchaseState”] == 1
+                {
+                    var _pid = _map[? “productId”];
+                    var _token = _map[? “purchaseToken”];
+                    var _add = false;
+                    if _pid == global.IAP_PurchaseID[0]
+                    {
+                        GPBilling_ConsumeProduct(_token);
+                        _add = true;
+                    }
+                    else if _pid == global.IAP_PurchaseID[1]
+                    {
+                        if _map[? “acknowledged”] == 0
+                        {
+                            GPBilling_AcknowledgePurchase(_token);
+                            _add = true;
+                        }
+                    }
+                    if _add
+                    {
+                        ds_list_add(global.CurrentTokens, _token);
+                        ds_list_add(global.CurrentProduct, _pid);
+                    }
+                }
+            }
+        }
+        ds_map_destroy(_jsonmap);
+    }
+    break;
+```
+
+We store the purchase tokens and product IDs of those products we consume or acknowledge in global ds lists. This is done so that we can track the purchases correctly when the consumed or acknowledged response comes back (see the functions [`GPBilling_AcknowledgePurchase`](#gpbilling_acknowledgepurchase) and [`GPBilling_ConsumeProduct`](#gpbilling_consumeproduct) for more details).
 
 ### Replaces
 
 ```gml
-GPBilling_QueryPurchases()
+GPBilling_QueryPurchases();
 ```
 
 ---
