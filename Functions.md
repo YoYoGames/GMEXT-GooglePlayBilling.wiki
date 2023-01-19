@@ -833,12 +833,14 @@ switch (eventId)
 
 ## GPBilling_Sku_GetDescription
 
-This function will return the descriptive text as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string with the description. Note that this function requires you to have called [GPBilling_QueryProducts](#gpbilling_queryproducts) or [GPBilling_QuerySubscriptions](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
+This function will return the descriptive text as defined on the Google Play Developer Console for the given SKU (product ID) You supply the product ID as a string, and the function will return a string with the description.
+
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetDescription(product_id);
+GPBilling_Sku_GetDescription(sku);
 ```
 
 |Argument|Type|Description|
@@ -848,13 +850,21 @@ GPBilling_Sku_GetDescription(product_id);
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) (the SKU description)
 
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetDescription(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _price = GPBilling_Sku_GetPrice(global.IAP_PurchaseID[0]);
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, _price);
 ```
 
 ---
@@ -865,6 +875,7 @@ GPBilling_Sku_GetDescription(product_id)
 ## GPBilling_Sku_GetFreeTrialPeriod
 
 This function will return the Trial Period as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format, for example “P7D” which would equate to seven days.
+
 
 > __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) first, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
@@ -886,8 +897,17 @@ GPBilling_Sku_GetFreeTrialPeriod(product_id);
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetFreeTrialPeriod(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _period = GPBilling_Sku_GetFreeTrialPeriod(global.IAP_PurchaseID[0]);
+var _days = string_digits(_period);
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, “Trial Period: “ + _days + “ days”);
 ```
 
 ---
@@ -897,9 +917,9 @@ GPBilling_Sku_GetFreeTrialPeriod(product_id)
 
 ## GPBilling_Sku_GetIconUrl
 
-This function will return the URL for the icon of the given SKU (product ID) as created on the Google Play Developer Console. You supply the product ID as a string, and the function will return a string with the URL. You can then use the sprite_add() function to retrieve this image (which will trigger an Asynchronous Image Loaded Event) and then display it in your game.
+This function will return the URL for the icon of the given SKU (product ID) as created on the Google Play Developer Console. You supply the product ID as a string, and the function will return a string with the URL. You can then use the [`sprite_add()`](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Asset_Management/Sprites/Sprite_Manipulation/sprite_add.htm) function to retrieve this image (which will trigger an Asynchronous Image Loaded Event) and then display it in your game.
 
-> __:information_source: NOTE__ This function requires you to have called [GPBilling_QueryProducts](#gpbilling_queryproducts) or [GPBilling_QuerySubscriptions](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 ### Syntax
 
@@ -917,8 +937,23 @@ GPBilling_Sku_GetIconUrl(product_id);
 
 ### Example
 
+In this example, we first call the function to get the URL of the icon for a product (probably in an Asynchronous IAP event, after querying the product details):
+
 ```gml
-GPBilling_Sku_GetIconUrl(product_id)
+var _url = GPBilling_Sku_GetIconUrl(global.IAP_PurchaseID[0]);
+iap_sprite = sprite_add(_url, 0, false, false, 0, 0);
+```
+
+This will trigger an [Asynchronous Image Loaded event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/Image_Loaded.htm) where you can then store the returned image for drawing:
+
+```gml
+if ds_map_find_value(async_load, "id") == iap_sprite
+    {
+    if ds_map_find_value(async_load, "status") >= 0
+        {
+        sprite_index = iap_sprite;
+        }
+    }
 ```
 
 ---
@@ -928,30 +963,40 @@ GPBilling_Sku_GetIconUrl(product_id)
 
 ## GPBilling_Sku_GetIntroductoryPrice
 
-This function will return the introductory price as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a formatted string with the price that includes the currency sign, for example “€3.99”. Note that this function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) first, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
+This function will return the introductory price as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a formatted string with the price that includes the currency sign, for example “€3.99”.
+
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts()`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions()`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 > __:warning: IMPORTANT__ This function is only valid for subscriptions which have an introductory period configured.
 
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetIntroductoryPrice(product_id)
+GPBilling_Sku_GetIntroductoryPrice(sku);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|sku|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
 
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetIntroductoryPrice(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _price = GPBilling_Sku_GetIntroductoryPrice(global.IAP_PurchaseID[0]);
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, _price);
 ```
 
 ---
@@ -961,7 +1006,9 @@ GPBilling_Sku_GetIntroductoryPrice(product_id)
 
 ## GPBilling_Sku_GetIntroductoryPriceAmountMicros
 
-This function will return the introductory price as defined on the Google Play Developer Console for the given SKU (product ID) in *micros*, where 1,000,000 micros equals one unit of the currency. You supply the product ID as a string, and the function will return an integer value for the price in micros, for example 7990000 (which would be 7.99 in currency). Note that this function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [GPBilling_QuerySubscriptions](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
+This function will return the introductory price as defined on the Google Play Developer Console for the given SKU (product ID) in *micros*, where 1,000,000 micros equals one unit of the currency. You supply the product ID as a string, and the function will return an integer value for the price in micros, for example 7990000 (which would be 7.99 in currency).
+
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [GPBilling_QuerySubscriptions](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 > __:warning: IMPORTANT__ This function is only valid for subscriptions which have an introductory period configured.
 
@@ -973,8 +1020,7 @@ GPBilling_Sku_GetIntroductoryPriceAmountMicros(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
-
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
 
 ### Returns
 
@@ -983,8 +1029,25 @@ GPBilling_Sku_GetIntroductoryPriceAmountMicros(product_id);
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetIntroductoryPriceAmountMicros(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _m = GPBilling_Sku_GetIntroductoryPriceAmountMicros(global.IAP_PurchaseID[0]);
+var _c = GPBilling_Sku_GetPriceCurrencyCode(global.IAP_PurchaseID[0]);
+var _val = string(_m / 1000000);
+var _symbol = "";
+switch (_c)
+    {
+    case "GBP": _symbol = "£"; break;
+    case "JPY": _symbol = "¥"; break;
+    case "EUR": _symbol = "€"; break;
+    }
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, _symbol + _val);
 ```
 
 ---
