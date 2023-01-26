@@ -2,7 +2,7 @@
 
 This wiki is currently being worked on and will be made available here once finished.
 
-## Extension’s Features
+## Extension's Features
 
 * Connect to the Google Store
 * Query products/subscription/purchase information

@@ -36,5 +36,5 @@
 
 |Constant|Description|Value|
 |---|---|---|
-|gpb_purchase_skutype_inapp|This constant indicates that the product is a consumable purchase.|“inapp”|
-|gpb_purchase_skutype_subs|This constant indicates that the product is a subscription purchase.|“subs”|
+|gpb_purchase_skutype_inapp|This constant indicates that the product is a consumable purchase.|"inapp"|
+|gpb_purchase_skutype_subs|This constant indicates that the product is a subscription purchase.|"subs"|
