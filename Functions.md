@@ -1026,7 +1026,6 @@ GPBilling_Sku_GetIntroductoryPriceAmountMicros(product_id);
 
 > [Integer](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm)
 
-
 ### Example
 
 The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
@@ -1057,7 +1056,9 @@ draw_text(x, y + 64, _symbol + _val);
 
 ## GPBilling_Sku_GetIntroductoryPriceCycles
 
-This function will return the introductory price cycles as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string of the value for the number of billing cycles that the user will pay the introductory price for, for example “3”. Note that this function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
+This function will return the introductory price cycles as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string of the value for the number of billing cycles that the user will pay the introductory price for, for example “3”.
+
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 > __:warning: IMPORTANT__ This function is only valid for subscriptions which have an introductory period configured.
 
@@ -1071,16 +1072,24 @@ GPBilling_Sku_GetIntroductoryPriceCycles(product_id);
 |---|---|---|
 |product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
 
-
 ### Returns
 
 > [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
 
-
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetIntroductoryPriceCycles(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _price = GPBilling_Sku_GetIntroductoryPrice(global.IAP_PurchaseID[0]);
+var _cycles = GPBilling_Sku_GetIntroductoryPriceCycles(global.IAP_PurchaseID[0]);
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, _price);
+draw_text(x, y + 80, “for “ + _cycles + “ months”);
 ```
 
 ---
@@ -1099,23 +1108,30 @@ This function will return the introductory price period as defined on the Google
 ### Syntax
 
 ```gml
-GPBilling_Sku_GetIntroductoryPricePeriod(product_id)
+GPBilling_Sku_GetIntroductoryPricePeriod(product_id);
 ```
 
 |Argument|Type|Description|
 |---|---|---|
 |product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
 
-
 ### Returns
 
 > [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
-
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetIntroductoryPricePeriod(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _period = GPBilling_Sku_GetIntroductoryPricePeriod(global.IAP_PurchaseID[0]);
+var _days = string_digits(_period);
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, “Offer Lasts For “ + _days + “ days!”);
 ```
 
 ---
