@@ -64,7 +64,7 @@ var _init = GPBilling_ConnectToStore();
 if _init == gpb_error_unknown
     {
     show_debug_message(“ERROR - Billing API Has Not Connected!”);
-    alarm[0] = room_speed * 10;
+    alarm[0] = game_get_speed(gamespeed_fps) * 10;
     }
 ```
 
@@ -85,7 +85,7 @@ switch (_eventId)
         break;
     case gpb_store_connect_failed:
         // Store has failed to connect, so try again periodically
-        alarm[0] = room_speed * 10;
+        alarm[0] = game_get_speed(gamespeed_fps) * 10;
         break;
     }
 ```
@@ -125,7 +125,7 @@ if GPBilling_IsStoreConnected() && global.IAP_Enabled == true
 else
     {
     global.IAP_Enabled == false;
-    alarm[0] = room_speed * 10;
+    alarm[0] = game_get_speed(gamespeed_fps) * 10;
     }
 ```
 
@@ -963,7 +963,7 @@ if ds_map_find_value(async_load, "id") == iap_sprite
 
 ## GPBilling_Sku_GetIntroductoryPrice
 
-This function will return the introductory price as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a formatted string with the price that includes the currency sign, for example “€3.99”.
+This function will return the introductory price as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a formatted string with the price that includes the currency sign, for example "€3.99".
 
 > __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts()`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions()`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
@@ -1141,7 +1141,7 @@ draw_text(x, y + 64, “Offer Lasts For “ + _days + “ days!”);
 
 ## GPBilling_Sku_GetOriginalJson
 
-This function will return the original JSON corresponding to the given SKU (product ID), containing all the details about the product. You supply the product ID as a string, and the function will return a JSON string that can be decoded into a DS map using the [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) function. The map contents will correspond to the details listed in the Google Billing documentation (see the Android developer documentation on [`SkuDetails`](https://developer.android.com/reference/com/android/billingclient/api/SkuDetails.html) for more information).
+This function will return the original JSON corresponding to the given SKU (product ID), containing all the details about the product. You supply the product ID as a string, and the function will return a JSON string that can be decoded into a DS map using the [`json_decode`]((https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm)) function. The map contents will correspond to the details listed in the Google Billing documentation (see the Android developer documentation on [SkuDetails](https://developer.android.com/reference/com/android/billingclient/api/SkuDetails.html) for more information).
 
 > __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
@@ -1160,13 +1160,19 @@ GPBilling_Sku_GetOriginalJson(product_id);
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
-
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 ### Example
 
+The following code can be called after querying a product to retrieve all the information about it without calling the individual SKU functions:
+
 ```gml
-GPBilling_Sku_GetOriginalJson(product_id)
+var _json = GPBilling_Sku_GetOriginalJson(global.IAP_PurchaseID[0]);
+var _map = json_decode(_json);
+global.IAP_PurchaseData[0, 0] = _map[? “price”];
+global.IAP_PurchaseData[0, 1] = _map[? “title”];
+global.IAP_PurchaseData[0, 2] = _map[? “description”];
+ds_map_destroy(_map);
 ```
 
 ---
@@ -1176,7 +1182,7 @@ GPBilling_Sku_GetOriginalJson(product_id)
 
 ## GPBilling_Sku_GetOriginalPrice
 
-This function will return the original price as defined on the Google Play Developer Console for the given SKU (product ID), where the original price is the price of the item before any applicable sales have been applied. You supply the product ID as a string, and the function will return a formatted string with the price that includes the currency sign, for example “€3.99”.
+This function will return the original price as defined on the Google Play Developer Console for the given SKU (product ID), where the original price is the price of the item before any applicable sales have been applied. You supply the product ID as a string, and the function will return a formatted string with the price that includes the currency sign, for example "€3.99".
 
 > __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
@@ -1198,8 +1204,16 @@ GPBilling_Sku_GetOriginalPrice(product_id);
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetOriginalPrice(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _price = GPBilling_Sku_GetOriginalPrice(global.IAP_PurchaseID[0]);
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, _price);
 ```
 
 ---
@@ -1226,13 +1240,30 @@ GPBilling_Sku_GetOriginalPriceAmountMicros(product_id);
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
+> [Integer](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm)
 
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetOriginalPriceAmountMicros(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _m = GPBilling_Sku_GetOriginalPriceAmountMicros(global.IAP_PurchaseID[0]);
+var _c = GPBilling_Sku_GetPriceCurrencyCode(global.IAP_PurchaseID[0]);
+var _val = string(_m / 1000000);
+var _symbol = "";
+switch (_c)
+    {
+    case "GBP": _symbol = "£"; break;
+    case "JPY": _symbol = "¥"; break;
+    case "EUR": _symbol = "€"; break;
+    }
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, _symbol + _val);
 ```
 
 ---
@@ -1242,7 +1273,7 @@ GPBilling_Sku_GetOriginalPriceAmountMicros(product_id)
 
 ## GPBilling_Sku_GetPrice
 
-This function will return the current price as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a formatted string with the price that includes the currency sign, for example “€3.99”. 
+This function will return the current price as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a formatted string with the price that includes the currency sign, for example "€3.99".
 
 > __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
@@ -1266,8 +1297,16 @@ GPBilling_Sku_GetPrice(product_id);
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetPrice(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _price = GPBilling_Sku_GetPrice(global.IAP_PurchaseID[0]);
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, _price);
 ```
 
 ---
@@ -1294,13 +1333,30 @@ GPBilling_Sku_GetPriceAmountMicros(product_id);
 
 ### Returns
 
-> [Real](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm)
+> [Integer](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Data_Types.htm)
 
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetPriceAmountMicros(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _m = GPBilling_Sku_GetPriceAmountMicros(global.IAP_PurchaseID[0]);
+var _c = GPBilling_Sku_GetPriceCurrencyCode(global.IAP_PurchaseID[0]);
+var _val = string(_m / 1000000);
+var _symbol = "";
+switch (_c)
+    {
+    case "GBP": _symbol = "£"; break;
+    case "JPY": _symbol = "¥"; break;
+    case "EUR": _symbol = "€"; break;
+    }
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, _symbol + _val);
 ```
 
 ---
@@ -1310,7 +1366,7 @@ GPBilling_Sku_GetPriceAmountMicros(product_id)
 
 ## GPBilling_Sku_GetPriceCurrencyCode
 
-This function will return the currency code for the given SKU (product ID). You supply the product ID as a string, and the function will return a string in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format, for example “EUR” would equate the Euro currency.
+This function will return the currency code for the given SKU (product ID). You supply the product ID as a string, and the function will return a string in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format, for example "EUR" would equate to the Euro currency.
 
 > __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](https://docs.google.com/document/d/12g-crDzwVlDC1b5q_AffwOh5ZA5TIVXb0RAj9Mxg_hI/edit#heading=h.17dp8vu) or [`GPBilling_QuerySubscriptions`](https://docs.google.com/document/d/12g-crDzwVlDC1b5q_AffwOh5ZA5TIVXb0RAj9Mxg_hI/edit#heading=h.lnxbz9) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
@@ -1331,8 +1387,25 @@ GPBilling_Sku_GetPriceCurrencyCode(product_id);
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetPriceCurrencyCode(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _m = GPBilling_Sku_GetPriceAmountMicros(global.IAP_PurchaseID[0]);
+var _c = GPBilling_Sku_GetPriceCurrencyCode(global.IAP_PurchaseID[0]);
+var _val = string(_m / 1000000);
+var _symbol = "";
+switch (_c)
+    {
+    case "GBP": _symbol = "£"; break;
+    case "JPY": _symbol = "¥"; break;
+    case "EUR": _symbol = "€"; break;
+    }
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, _symbol + _val);
 ```
 
 ---
@@ -1340,9 +1413,10 @@ GPBilling_Sku_GetPriceCurrencyCode(product_id)
 <!-- Page HTML do not touch -->
 <a /><p align="right">[Back To Top](#top)</p>
 
+
 ## GPBilling_Sku_GetSubscriptionPeriod
 
-This function will return the subscription renewal period as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format, for example “P7D” would equate to seven days.
+This function will return the subscription renewal period as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format, for example "P7D" would equate to seven days.
 
 > __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
@@ -1365,8 +1439,17 @@ GPBilling_Sku_GetSubscriptionPeriod(product_id);
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetSubscriptionPeriod(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _period = GPBilling_Sku_GetSubscriptionPeriod(global.IAP_PurchaseID[0]);
+var _days = string_digits(_period);
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, "Renewal Period: " + _days + " days");
 ```
 
 ---
@@ -1388,7 +1471,7 @@ GPBilling_Sku_GetTitle(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
 
 
 ### Returns
@@ -1398,8 +1481,16 @@ GPBilling_Sku_GetTitle(product_id);
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetTitle(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _price = GPBilling_Sku_GetPrice(global.IAP_PurchaseID[0]);
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, _price);
 ```
 
 ---
@@ -1421,7 +1512,7 @@ GPBilling_Sku_GetType(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
 
 
 ### Returns
@@ -1430,8 +1521,20 @@ GPBilling_Sku_GetType(product_id);
 
 ### Example
 
+The following code would be called in the Draw Event of an object used to display the information for a given IAP product:
+
 ```gml
-GPBilling_Sku_GetType(product_id)
+var _name = GPBilling_Sku_GetTitle(global.IAP_PurchaseID[0]);
+var _desc = GPBilling_Sku_GetDescription(global.IAP_PurchaseID[0]);
+var _price = GPBilling_Sku_GetPrice(global.IAP_PurchaseID[0]);
+draw_set_halign(fa_center);
+draw_text(x, y + 32, _name);
+draw_text(x, y + 48, _desc);
+draw_text(x, y + 64, _price);
+if GPBilling_Sku_GetType(global.IAP_PurchaseID[0]) == gpb_purchase_skutype_subs
+    {
+    draw_text(x, y + 80, "Subscription!");
+    }
 ```
 
 ---
@@ -1460,7 +1563,10 @@ GPBilling_Purchase_GetState(purchase_token);
 ### Example
 
 ```gml
-GPBilling_Purchase_GetState(purchase_token);
+if GPBilling_Purchase_GetState(global.CurrentToken) == gpb_purchase_state_purchased
+    {
+    sprite_index = spr_IconConsume;
+    }
 ```
 
 ---
@@ -1490,7 +1596,15 @@ GPBilling_Purchase_GetSignature(purchase_token);
 ### Example
 
 ```gml
-GPBilling_Purchase_GetSignature(purchase_token)
+for (var i = 0; i < ds_list_size(global.CurrentTokens); ++i;)
+    {
+    var _sig = GPBilling_Purchase_GetSignature(global.CurrentTokens[| i]);
+    var _json = GPBilling_Purchase_GetOriginalJson(global.CurrentTokens[| i]);
+    if GPBilling_Purchase_VerifySignature(_json, _sig)
+        {
+        GPBilling_ConsumeProduct(global.CurrentTokens[| i]);
+        }
+    }
 ```
 
 ---
@@ -1522,7 +1636,15 @@ GPBilling_Purchase_VerifySignature(original_json, signature);
 ### Example
 
 ```gml
-GPBilling_Purchase_VerifySignature(purchase_token)
+for (var i = 0; i < ds_list_size(global.CurrentTokens); ++i;)
+    {
+    var _sig = GPBilling_Purchase_GetSignature(global.CurrentTokens[| i]);
+    var _json = GPBilling_Purchase_GetOriginalJson(global.CurrentTokens[| i]);
+    if GPBilling_Purchase_VerifySignature(_json, _sig)
+        {
+        GPBilling_ConsumeProduct(global.CurrentTokens[| i]);
+        }
+    }
 ```
 
 ---
@@ -1532,7 +1654,7 @@ GPBilling_Purchase_VerifySignature(purchase_token)
 
 ## GPBilling_Purchase_GetOriginalJson
 
-This function will return the original JSON string related to a purchase. You supply the unique purchase token (a string) and the function will return a JSON object string that can be decoded into a DS map using the [json_decode](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) function. This map will contain all the details about the given purchase. If the function fails, then an empty string `""` will be returned.
+This function will return the original JSON string related to a purchase. You supply the unique purchase token (a string) and the function will return a JSON object string that can be decoded into a DS map using the [`json_decode`](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) function. This map will contain all the details about the given purchase. If the function fails, then an empty string `""` will be returned.
 
 ### Syntax
 
@@ -1553,7 +1675,15 @@ GPBilling_Purchase_GetOriginalJson(purchaseToken);
 ### Example
 
 ```gml
-GPBilling_Purchase_GetOriginalJson(purchaseToken)
+for (var i = 0; i < ds_list_size(global.CurrentTokens); ++i;)
+    {
+    var _sig = GPBilling_Purchase_GetSignature(global.CurrentTokens[| i]);
+    var _json = GPBilling_Purchase_GetOriginalJson(global.CurrentTokens[| i]);
+    if GPBilling_Purchase_VerifySignature(_json, _sig)
+        {
+        GPBilling_ConsumeProduct(global.CurrentTokens[| i]);
+        }
+    }
 ```
 
 ---
@@ -1563,14 +1693,14 @@ GPBilling_Purchase_GetOriginalJson(purchaseToken)
 
 ## GPBilling_QueryPurchasesAsync
 
-This function replaces `GPBilling_QueryPurchases` and works in an asynchronous manner. It is used for querying the purchase state of the different products available for your game. This function should always be called before permitting any in-app purchases, preferably near the startup of the game itself. The function takes a [SKU Type Constant](Constants#sku-type) as the “type” argument:
+This function replaces `GPBilling_QueryPurchases` and works in an asynchronous manner. It is used for querying the purchase state of the different products available for your game. This function should always be called before permitting any in-app purchases, preferably near the startup of the game itself. The function takes a [SKU Type Constant](Constants#sku-type) as the "type" argument:
 
 |Constant|Value|Description|
 |---|---|---|
-|gpb_purchase_skutype_inapp|“inapp”|This constant indicates that you are querying the purchase state of consumable products.|
-|gpb_purchase_skutype_subs|“subs”|This constant indicates that you are querying the purchase state of subscription products.|
+|gpb_purchase_skutype_inapp|"inapp"|This constant indicates that you are querying the purchase state of consumable products.|
+|gpb_purchase_skutype_subs|"subs"|This constant indicates that you are querying the purchase state of subscription products.|
 
-This function will generate an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map “**id**” key holds the constant **gpb_query_purchase_async**, a “**sku_type**” key that contains the argument provided during the function call, as well as the key “**response_json**”. This key contains a JSON object string, which – when decoded using [json_decode](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) – will contain a DS map. This map will have the key “**success**” - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key “**purchases**” (only if “success” is true).
+This function will generate an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map "**id**" key holds the constant **gpb_query_purchase_async**, a "**sku_type**" key that contains the argument provided during the function call, as well as the key "**response_json**". This key contains a JSON object string, which – when decoded using [json_decode](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) – will contain a DS map. This map will have the key “**success**” - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key “**purchases**” (only if “success” is true).
 
 * “**success**” – This will be either `true` or `false` depending on whether the purchase query succeeded or not.
 
@@ -1603,7 +1733,7 @@ When the “purchases” key exists, this can then be looped through (as shown i
 
 Purchases that have been made but not consumed will have a “purchaseState” of 1 for purchased, while purchases that are in progress but not yet resolved will have a state of 2 for pending.
 
-Keep in mind that any NON-consumable purchases will also have the purchased state (1), as the Google Billing API makes no distinction between consumable and non-consumable and it’s up to you to decide when and if a purchase is consumed. However, **all purchases must be *acknowledged* within 2 days of purchase, even if they are not being consumed**. This is done automatically when a consumable is used, however for non-consumables this must be done using the function [`GPBilling_AcknowledgePurchase`](#gpbilling_acknowledgepurchase). If you do not acknowledge a purchase within 2 days, it will be refunded.
+Keep in mind that any NON-consumable purchases will also have the purchased state (1), as the Google Billing API makes no distinction between consumable and non-consumable and it's up to you to decide when and if a purchase is consumed. However, **all purchases must be *acknowledged* within 2 days of purchase, even if they are not being consumed**. This is done automatically when a consumable is used, however for non-consumables this must be done using the function [`GPBilling_AcknowledgePurchase`](#gpbilling_acknowledgepurchase). If you do not acknowledge a purchase within 2 days, it will be refunded.
 
 ### Syntax
 
@@ -1622,15 +1752,15 @@ GPBilling_QueryPurchasesAsync(skuType);
 
 ### Example
 
-For this example, we would first want to connect to the store, then add products and then query the product status, before checking the purchase state of each product. So, for example, we’d have a Create Event like this:
+For this example, we would first want to connect to the store, then add products and then query the product status, before checking the purchase state of each product. So, for example, we'd have a Create Event like this:
 
 ```gml
 global.IAP_Enabled = false;
 var _init = GPBilling_ConnectToStore();
 if _init == gpb_error_unknown
 {
-    show_debug_message(“ERROR - Billing API Has Not Connected!”);
-    alarm[0] = room_speed * 10;
+    show_debug_message("ERROR - Billing API Has Not Connected!");
+    alarm[0] = game_get_speed(gamespeed_fps) * 10;
 }
 ```
 
@@ -1649,30 +1779,30 @@ switch (_eventId)
 }
 ```
 
-The query products function will then trigger another Asynchronous IAP event, and we can add another case to our switch statement where we can check the state of any purchases from those that we’ve added, and consume or acknowledge any purchased product as required:
+The query products function will then trigger another Asynchronous IAP event, and we can add another case to our switch statement where we can check the state of any purchases from those that we've added, and consume or acknowledge any purchased product as required:
 
 ```gml
 case gpb_product_data_response:
-    if async_load[? “success”] == true
+    if async_load[? "success"] == true
     {
         GPBilling_QueryPurchasesAsync();
     }
     break;
 case gpb_query_purchase_async:
-    if async_load[? “success”] == true
+    if async_load[? "success"] == true
     {
-        var _json = async_load[? “response_json”];
+        var _json = async_load[? "response_json"];
         var _jsonmap = json_decode(_json);
-        if _jsonmap[? “success”] == true
+        if _jsonmap[? "success"] == true
         {
             var _list = _jsonmap[? "purchases"];
             for (var i = 0; i < ds_list_size(_list); ++i;)
             {
                 var _map = _list[| i];
-                if _map[? “purchaseState”] == 1
+                if _map[? "purchaseState"] == 1
                 {
-                    var _pid = _map[? “productId”];
-                    var _token = _map[? “purchaseToken”];
+                    var _pid = _map[? "productId"];
+                    var _token = _map[? "purchaseToken"];
                     var _add = false;
                     if _pid == global.IAP_PurchaseID[0]
                     {
@@ -1681,7 +1811,7 @@ case gpb_query_purchase_async:
                     }
                     else if _pid == global.IAP_PurchaseID[1]
                     {
-                        if _map[? “acknowledged”] == 0
+                        if _map[? "acknowledged"] == 0
                         {
                             GPBilling_AcknowledgePurchase(_token);
                             _add = true;
