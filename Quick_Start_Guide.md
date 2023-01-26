@@ -3,11 +3,67 @@
 This section aims to deliver an easy and simple set of examples that should help you get
 started with your first project using the Google Play Billing extension. One thing to note before
 starting is that some function calls trigger async responses, which can be listened to using the
-ASYNC IN-APP PURCHASE event.
+ASYNC IN-APP PURCHASE event ([Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)).
 
 ## Initialization
 
 The first thing to look for when creating a Google Play Billing project in GameMaker using this extension is initializing your API.
+
+```gml
+// Before executing any other code we first need to initialize the Google Play // Billing API. This initialization is done with a simple function call and 
+// requires no arguments.
+GPBilling_Init();
+
+// After initialization you can connect to the store, this is necessary since
+// we cannot buy/query products if we are not connected to our account. This
+// function will trigger an ASYNC IN-APP PURCHASE event (similar to all the
+// functions that trigger events in this extension).
+var _error = GPBilling_ConnectToStore();
+
+// The return value of this function can be ‘gpb_error_unknown’ or
+// ‘gpb_no_error’ (these are constants, for more info see: Error Type)
+if (_error == gpb_error_unknown)
+{
+	// At this point we know there was an error while requesting for
+	// connection, and we can act accordingly.
+}
+else
+{
+	// The connection request was successful and we should look for a
+	// callback response from it.
+}
+```
+
+Given that the code above didn't produce any errors, we can listen to the callback response using the Async In-App Purchase event, following the code below:
+
+```gml
+switch(async_load[?"id"])
+{
+	// @triggered by GPBilling_ConnectToStore()
+	case gpb_store_connect:
+
+		// At this point we have just finished connecting to the store so
+		// we can now add products/subscriptions. Only the ones that are
+		// added locally can be purchased and queried.
+		GPBilling_AddProduct(“single_time_purchase”);
+		GPBilling_AddProduct(“consumable_purchase”);
+		GPBilling_AddSubscription(“subscription_purchase”);
+		// After adding the products you want to use locally. you can now
+		// query their information. This is required if you want to use
+		// any of the GPBilling_Sku_* functions.
+		GPBilling_QueryProducts();
+		GPBilling_QuerySubscriptions();
+
+		break;
+
+	// @triggered by GPBilling_ConnectToStore()
+	case gpb_store_connect_failed:
+
+		// At this point we have failed to connect to the store.
+		// You can now add logic to handle the problem.
+		break;
+}
+```
 
 ## Querying Purchases
 
@@ -15,7 +71,7 @@ Another important step while developing an app with IAP is to track what was pur
 
 1. Connect to the store (see: [Initialization](#initialization))
 2. Add the products/subscriptions locally (see: [Initialization](#initialization))
-3. Use the GPBilling_QueryPurchases() function with a given sku type (Sku Type)
+3. Use the [`GPBilling_QueryPurchasesAsync`](Functions#gpbilling_querypurchasesasync) function with a given sku type (Sku Type)
 
 Let’s jump into the fully documented code sample below:
 
