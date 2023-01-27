@@ -10,7 +10,8 @@ ASYNC IN-APP PURCHASE event ([Asynchronous IAP Event](https://manual.yoyogames.c
 The first thing to look for when creating a Google Play Billing project in GameMaker using this extension is initializing your API.
 
 ```gml
-// Before executing any other code we first need to initialize the Google Play // Billing API. This initialization is done with a simple function call and 
+// Before executing any other code we first need to initialize the Google Play
+// Billing API. This initialization is done with a simple function call and 
 // requires no arguments.
 GPBilling_Init();
 
@@ -75,6 +76,58 @@ Another important step while developing an app with IAP is to track what was pur
 
 Let’s jump into the fully documented code sample below:
 
+```gml
+// After the first two steps are complete we can now use the extension
+// functionality to help with the process.
+
+// Query an array of purchases of type "inapp" (consumables/permanent)
+var queryJson = GPBilling_QueryPurchases(gpb_purchase_skutype_inapp);
+
+// If there is an error during the query the function returns an empty string
+// so we need to check for that.
+if (queryJson != “”)
+{
+	// Now we can proceed. We will use json_parse since it generates
+	// structs/arrays that are easier to handle and don’t need manual
+	// disposal.
+	var queryData = json_parse(queryJson);
+
+	// The query data now has a ‘success’ variable that holds a boolean
+	// depending on whether or not the query was successful.
+	if (queryData.success)
+	{
+		// We can now access the ‘purchases’ array that stores a list of
+		// all the products owned by the user.
+		var purchasesArray = queryData.purchases;
+
+		// Loop through the array of purchases
+		var purchase, purchasesCount = array_length(purchasesArray);
+		for (var i = 0; i < purchasesCount; i++)
+		{
+			purchase = purchasesArray[i];
+
+			// Now we have access to all the purchase data that can be
+			// stored for later use; please refer to the previous
+			// version’s documentation for more details.
+			//
+			// 	purchase.orderId
+			// 	purchase.packageName
+			// 	purchase.productId
+			// 	purchase.purchaseTime
+			// 	purchase.purchaseState
+			// 	purchase.autoRenewing
+			//	purchase.acknowledged
+			//
+		}
+	}
+	else
+	{
+		// Data query was not successful at this point so there is an
+		// extra property available - ‘responseCode’ - that will store one
+		// of the Google Play Store error codes (Error Type).
+	}
+}
+```
 
 ## One-time Purchases
 
