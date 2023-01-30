@@ -9,6 +9,8 @@ ASYNC IN-APP PURCHASE event ([Asynchronous IAP Event](https://manual.yoyogames.c
 
 The first thing to look for when creating a Google Play Billing project in GameMaker using this extension is initializing your API.
 
+> __:information_source: NOTE__ In all code that follows it is assumed that you are calling [`GPBilling_Init`](Functions#gpbilling_init) yourself manually to initialize the extension. This part can be left out if you have the function set as the extension's Init function (the default).
+
 ```gml
 // Before executing any other code we first need to initialize the Google Play
 // Billing API. This initialization is done with a simple function call and 
@@ -52,16 +54,41 @@ switch(async_load[?"id"])
 		// After adding the products you want to use locally. you can now
 		// query their information. This is required if you want to use
 		// any of the GPBilling_Sku_* functions.
+		// Start by querying the products first, only then query subscriptions.
 		GPBilling_QueryProducts();
-		GPBilling_QuerySubscriptions();
 
 		break;
+
 
 	// @triggered by GPBilling_ConnectToStore()
 	case gpb_store_connect_failed:
 
 		// At this point we have failed to connect to the store.
 		// You can now add logic to handle the problem.
+		break;
+
+	// @triggered by GPBilling_QueryProducts()
+	case gpb_product_data_response:
+
+		// At this point we have a product data response.
+		// Process the product data and then query the subscription data.
+		GPBilling_QuerySubscriptions();
+
+		break;
+	
+	// @triggered by GPBilling_QuerySubscriptions()
+	case gpb_subscription_data_response:
+
+		// At this point we have a subscription data response
+		// after first having received a product data response.
+		// Process this subscription data.
+		GPBilling_QuerySubscriptions();
+
+		// Now that we know the product data and subscription data
+		// we can track what was purchased and what not.
+		// This is done using GPBilling_QueryPurchasesAsync with a given sku type.
+		GPBilling_QueryPurchasesAsync(gpb_purchase_skutype_inapp);
+
 		break;
 }
 ```
@@ -72,7 +99,7 @@ Another important step while developing an app with IAP is to track what was pur
 
 1. Connect to the store (see: [Initialization](#initialization))
 2. Add the products/subscriptions locally (see: [Initialization](#initialization))
-3. Use the [`GPBilling_QueryPurchasesAsync`](Functions#gpbilling_querypurchasesasync) function with a given sku type (Sku Type)
+3. Use the [`GPBilling_QueryPurchasesAsync`](Functions#gpbilling_querypurchasesasync) function with a given sku type ([Sku Type](Constants#sku-type))
 
 Let’s jump into the fully documented code sample below:
 

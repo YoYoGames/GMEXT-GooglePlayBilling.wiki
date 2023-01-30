@@ -4,9 +4,9 @@
 
 ## GPBilling_Init
 
-This function will initialize the Google Play Billing API. As the extension's Init function it is called automatically by default.
+This function will initialize the Google Play Billing API.
 
-> __:information_source: NOTE__ This function only needs to be called once to initialize the API. Subsequent calls to the function won't do anything.
+> __:information_source: NOTE__ By default this is set as the extension's Init function and called automatically. You can also call the function yourself manually. Subsequent calls to the function won't do anything.
 
 ### Syntax
 
@@ -332,7 +332,7 @@ case gpb_product_data_response:
 
 ## GPBilling_QuerySubscriptions
 
-This function can be used to query the state of any **subscription** products (for consumables, please use the function [`GPBilling_QueryProducts`](#gpbilling_queryproducts)). This function will generate an [Asynchronous IAP Event]() where the [async_load](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map "**id**" key holds the constant **gpb_subscription_data_response**, as well as the key "**json_response**". This key contains a JSON object string, which – when decoded using [json_decode](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) – will contain DS map. This map will have the key "**success**" - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key "**skuDetails**" (only if "success" is true). The "skuDetails" key will, in turn, hold a DS list ID where each entry into the list contains a DS map ID with the details for each of the activated IAP products.
+This function can be used to query the state of any **subscription** products (for consumables, please use the function [`GPBilling_QueryProducts`](#gpbilling_queryproducts)). This function will generate an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map "**id**" key holds the constant **gpb_subscription_data_response**, as well as the key "**json_response**". This key contains a JSON object string, which – when decoded using [`json_decode`](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) – will contain a DS map. This map will have the key "**success**" - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key "**skuDetails**" (only if "success" is true). The "skuDetails" key will, in turn, hold a DS list ID where each entry into the list contains a DS map ID with the details for each of the activated IAP products.
 
 The DS map for each individual product will contain the following keys:
 
@@ -439,7 +439,7 @@ The DS map for each individual purchase will contain the following keys:
 
 * "**purchaseState**" - Returns the state of purchase (an integer). Possible values are:
 
-  0. Un-Specified State
+  0. Unspecified State
   1. Purchased
   2. Pending
 
@@ -553,7 +553,7 @@ The DS map for each individual purchase will contain the following keys:
 
 * "**purchaseState**" - Returns the state of purchase (an integer). Possible values are:
 
-  0. Un-Specified State
+  0. Unspecified State
   1. Purchased
   2. Pending
 
@@ -1718,7 +1718,7 @@ When the "purchases" key exists, this can then be looped through (as shown in th
 
 * "**purchaseState**" - Returns the state of purchase (an integer). Possible values are:
 
-  0. Un-Specified State
+  0. Unspecified State
   1. Purchased
   2. Pending
 
