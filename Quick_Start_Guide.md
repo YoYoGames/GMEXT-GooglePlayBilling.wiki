@@ -23,8 +23,8 @@ GPBilling_Init();
 // functions that trigger events in this extension).
 var _error = GPBilling_ConnectToStore();
 
-// The return value of this function can be ‘gpb_error_unknown’ or
-// ‘gpb_no_error’ (these are constants, for more info see: Error Type)
+// The return value of this function can be ‘gpb_error_unknown' or
+// ‘gpb_no_error' (these are constants, for more info see: Error Type)
 if (_error == gpb_error_unknown)
 {
 	// At this point we know there was an error while requesting for
@@ -60,7 +60,6 @@ switch(async_load[?"id"])
 
 		break;
 
-
 	// @triggered by GPBilling_ConnectToStore()
 	case gpb_store_connect_failed:
 
@@ -74,39 +73,37 @@ switch(async_load[?"id"])
 		// At this point we have a product data response from the call to
 		// GPBilling_QueryProducts. Check if it is successful and 
 		// if it is, query the subscriptions next.
-		var _json = async_load[? "json_response"];
-		var _map = json_decode(_json);
-		if _map[? "success"] == true
+		var queryJson = async_load[? "json_response"];
+		var queryData = json_parse(_json);
+		if (queryData.success)
 			{
-				// Process the result of the products query first
-				
+				// Process the result of the products query here first
+				// 
 
 				// Then query the subscriptions
 				GPBilling_QuerySubscriptions();
 			}
-		ds_map_destroy(_map);
 
 		break;
-	
+
 	// @triggered by GPBilling_QuerySubscriptions()
 	case gpb_subscription_data_response:
 
 		// At this point we have a subscription data response
 		// after first having received a product data response.
 		// Process this subscription data.
-		var _json = async_load[? "json_response"];
-		var _map = json_decode(_json);
-		if _map[? "success"] == true
+		var queryJson = async_load[? "json_response"];
+		var queryData = json_parse(_json);
+		if (queryData.success)
 			{
-				// Process the result of the subscriptions query first
-
+				// Process the result of the subscriptions query here first
+				// 
 
 				// Now that we know the product data and subscription data
 				// we can track what was purchased and what not.
 				// This is done using GPBilling_QueryPurchasesAsync with a given sku type.
 				GPBilling_QueryPurchasesAsync(gpb_purchase_skutype_inapp);
 			}
-		ds_map_destroy(_map);
 
 		break;
 }
@@ -120,7 +117,7 @@ Another important step while developing an app with IAP is to track what was pur
 2. Add the products/subscriptions locally (see: [Initialization](#initialization))
 3. Use the [`GPBilling_QueryPurchasesAsync`](Functions#gpbilling_querypurchasesasync) function with a given sku type ([Sku Type](Constants#sku-type))
 
-Let’s jump into the fully documented code sample below:
+Let's jump into the fully documented code sample below:
 
 ```gml
 // After the first two steps are complete we can now use the extension
@@ -139,7 +136,7 @@ switch(async_load[?"id"])
 			var queryJson = async_load[? "response_json"];
 
 			// Now we can proceed. We will use json_parse since it generates
-			// structs/arrays that are easier to handle and don’t need manual
+			// structs/arrays that are easier to handle and don't need manual
 			// disposal.
 			var queryData = json_parse(queryJson);
 
@@ -158,8 +155,8 @@ switch(async_load[?"id"])
 					purchase = purchasesArray[i];
 
 					// Now we have access to all the purchase data that can be
-					// stored for later use; please refer to the previous
-					// version's documentation for more details.
+					// stored for later use; please refer to the documentation of
+					// GPBilling_QueryPurchasesAsync for more details.
 					//
 					// 	purchase.orderId
 					// 	purchase.packageName
@@ -183,6 +180,8 @@ switch(async_load[?"id"])
 }
 ```
 
+Follow the same procedure for subscriptions replacing `gpb_purchase_skutype_inapp` with the other [SKU Type constant](Constants#sku-type) available to the API `gpb_purchase_skutype_subs`, the data collected on both runs will give you all the information you need on owned items.
+
 ## One-time Purchases
 
 There are three types of IAPs you might use in your project; this section will deal with one-time purchases. These purchases are bought only once and cannot be bought anymore after that. The life-cycle of this type of purchase is:
@@ -195,13 +194,132 @@ There are three types of IAPs you might use in your project; this section will d
 6. Waiting for an Acknowledge callback
 7. Rewarding the user with the corresponding item.
 
-These steps are essential for correct use of the API. For a quick set-up let’s look into the fully documented code sample provided below (the first two steps can be checked above).
+These steps are essential for correct use of the API. For a quick set-up let's look into the fully documented code sample provided below (the first two steps can be checked above).
 
 Step 3 - For this specific case we are using a button click to trigger the purchase; you can use whatever method you see fit.
 
-Step 4/5 - Given that the code above didn’t produce any errors we can listen to the callback response using the Async In-App Purchase event, following the code below:
+```gml
+// Early exit if the operating system is not Android
+// This check will prevent the IAP code to run if we are running the project
+// in an unsupported operating system.
+if (os_type != os_android) exit;
 
-Step 6/7 - Given that the code above didn’t produce any errors we can listen to the callback response using the Async In-App Purchase event and reward the user accordingly, following the code below:
+// Early exit if there is no connection to the store.
+if (!GPBilling_IsStoreConnected()) exit;
+
+// Proceed to purchase the product
+// We need to make sure we added the product locally using the correct SKU
+// identifier so this product is available for purchase.
+var _error = GPBilling_PurchaseProduct("single_time_purchase");
+
+// The function above returns an error code that can be checked against the
+// gbp_error_* constants.
+switch(_error)
+{
+	case gpb_error_not_initialised:
+		// The API has not been initialised yet.
+		break;
+	case gpb_error_no_sku:
+		// There are no SKUs in the product/subscription list.
+		break;
+	case gpb_error_selected_sku_list_empty:
+		// There are no SKUs in the product list (although there might be
+		// in the subscription list).
+		break;
+	case gpb_no_error:
+		// There were no errors, we should expect a response callback
+		break;
+}
+```
+
+Step 4/5 - Given that the code above didn't produce any errors we can listen to the callback response using the Async In-App Purchase event, following the code below:
+
+```gml
+switch(async_load[?"id"])
+{
+	// @triggered by GPBilling_PurchaseProduct()
+	case gpb_iap_receipt:
+
+		// At this point we just finished a purchase and are now
+		// triggering a receipt event.
+
+		// We look at the async load for a 'response_json', since it is a
+		// json string we can use 'json_parse' on it.
+		var responseData = json_parse(async_load[?"response_json"]);
+		
+		// There is a 'success' variable that holds a boolean depending on
+		// whether or not the purchase was successful.
+		if (responseData.success)
+		{
+			var purchases = responseData.purchases;
+			var purchasesCount = array_length(purchases);
+
+			// We will loop through everything because there could be
+			// more than one purchase being triggered.
+			for(var i = 0; i < purchasesCount; i++)
+			{
+				var purchase = purchases[i];
+
+				var sku = purchase.productId;
+
+				// At this point we will check if this SKU corresponds
+				// to the purchase we just made, ideally this should
+				// be done using a more automated approach.
+				if (sku != "single_time_purchase") continue;
+
+				var token = purchase.purchaseToken;
+			
+				// At this point we should now verify the purchase
+				// there is a section on that later (see Verification)
+				if (__yourVerificationMethod__)
+				{
+					// At this point the purchase was verified and
+					// we should now proceed to acknowledgement
+					var err = GPBilling_AcknowledgePurchase(token);
+
+					// We will store the purchase token so we can
+					// check the acknowledgement event, this is not
+					// the ideal method to use.
+					global.singleTimePurchaseToken = token;
+
+					// The return value from the function call above
+					// is either: gpb_error_unknown or gpb_no_error.
+				}
+			}
+		}
+		break;
+}
+```
+
+Step 6/7 - Given that the code above didn't produce any errors we can listen to the callback response using the Async In-App Purchase event and reward the user accordingly, following the code below:
+
+```gml
+switch(async_load[?"id"])
+{
+	case gpb_acknowledge_purchase_response:
+
+		// Convert JSON string into data struct
+		var responseData = json_parse(async_load[?"response_json"]);
+
+		// Check if tokens match
+		if (responseData.purchaseToken == global.singleTimePurchaseToken)
+		{
+			// At this point we know the event refers to this in-app
+			// purchase. Now we need to check if there are any errors.
+			if (responseData.responseCode == gpb_no_error)
+			{
+				// At this point the purchase acknowledgement
+				// succeeded. We can now REWARD THE USER.
+			}
+			else
+			{
+				// At this point the purchase acknowledgement
+				// failed. We can act accordingly.
+			}
+		}
+		break;
+}
+```
 
 ## Consumables
 
@@ -215,11 +333,11 @@ One other type of IAPs is the consumables; this section will deal with them. The
 6. Waiting for a Consume callback
 7. Rewarding the user with the corresponding item.
 
-These steps are essential for a correct use of the API. For a quick set up let’s look into the fully documented code sample provided below.
+These steps are essential for a correct use of the API. For a quick set up let's look into the fully documented code sample provided below.
 
 Step 5 - For this specific case we will start the guide mid-way through since you can follow the previous section to understand how it works. The main changes occur after the purchase has been verified.
 
-Step 6/7 - Given that the code above didn’t produce any errors we can listen to the callback response using the Async In-App Purchase event and reward the user accordingly, following the code below:
+Step 6/7 - Given that the code above didn't produce any errors we can listen to the callback response using the Async In-App Purchase event and reward the user accordingly, following the code below:
 
 ## Subscriptions
 
@@ -233,7 +351,7 @@ The last type of IAP you might encounter are subscriptions; this section will de
 6. Waiting for a acknowledge callback (see: One-time Purchases)
 7. Rewarding the user with the corresponding item (see: One-time Purchases)
 
-These steps are essential for correct use of the API. For a quick set up let’s look into the fully documented code sample provided below.
+These steps are essential for correct use of the API. For a quick set up let's look into the fully documented code sample provided below.
 
 Step 3 - For this guide the only change occurs during purchase and we shall cover the changes from previous purchase.
 
