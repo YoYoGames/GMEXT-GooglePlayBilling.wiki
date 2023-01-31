@@ -7,8 +7,8 @@
 |gpb_iap_receipt|The `async_load` DS map contains data on a purchase request|12001|
 |gpb_purchase_status|The `async_load` DS map contains data on the status of a purchase|12002|
 |gpb_product_data_response|The `async_load` DS map contains a product data response|12003|
-|gpb_store_connect|The API has connected to the Google Play store.|12005|
-|gpb_store_connect_failed|The API has failed to connect to the Google Play store.|12006|
+|gpb_store_connect|The API has connected to the Google Play Store.|12005|
+|gpb_store_connect_failed|The API has failed to connect to the Google Play Store.|12006|
 |gpb_product_consume_response|The `async_load` DS map contains a consume response|12007|
 |gpb_acknowledge_purchase_response|The `async_load` DS map contains a purchase response|12008|
 |gpb_subscription_data_response|The `async_load` DS map contains a subscriptions query response|12009|

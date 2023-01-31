@@ -23,8 +23,8 @@ GPBilling_Init();
 // functions that trigger events in this extension).
 var _error = GPBilling_ConnectToStore();
 
-// The return value of this function can be ‘gpb_error_unknown' or
-// ‘gpb_no_error' (these are constants, for more info see: Error Type)
+// The return value of this function can be 'gpb_error_unknown' or
+// 'gpb_no_error' (these are constants, for more info see: Error Type)
 if (_error == gpb_error_unknown)
 {
 	// At this point we know there was an error while requesting for
@@ -48,9 +48,9 @@ switch(async_load[?"id"])
 		// At this point we have just finished connecting to the store so
 		// we can now add products/subscriptions. Only the ones that are
 		// added locally can be purchased and queried.
-		GPBilling_AddProduct(“single_time_purchase”);
-		GPBilling_AddProduct(“consumable_purchase”);
-		GPBilling_AddSubscription(“subscription_purchase”);
+		GPBilling_AddProduct("single_time_purchase");
+		GPBilling_AddProduct("consumable_purchase");
+		GPBilling_AddSubscription("subscription_purchase");
 		// After adding the products you want to use locally, you can now
 		// query their information. This is required if you want to use
 		// any of the GPBilling_Sku_* functions.
@@ -446,35 +446,53 @@ The verification step in a purchase life-cycle is very important and might be th
 
 ### Simple Version
 
-For the simple version (the one used in the demo) we can use the purchaseToken to verify the purchase following the code below:
+For the simple version (the one used in the demo) we can use the **purchaseToken** to verify the purchase following the code below:
 
+```gml
+// This is purely an example. Verifying in this manner is less secure and
+// prone to spoofing. Ideally, developers will verify all IAPs - consumable,
+// subs and entitlements - using their own server.
 
+// The first step is to get the signature for the given token
+var signature = GPBilling_Purchase_GetSignature(token);
+
+// Then we query the JSON information from the purchase
+var purchaseJsonStr = GPBilling_Purchase_GetOriginalJson(token);
+
+// Then we call the function 'GPBilling_Purchase_VerifySignature' that will
+// take both previously queried values and verifies the signature
+if(GPBilling_Purchase_VerifySignature(purchaseJsonStr, signature))
+{
+	// At this point the purchase was verified and we should now proceed to
+	// acknowledge or consume it.
+}
+```
 
 ### Advanced Version
 
-For the advanced version a complete “How To” will not be explained since it would be necessary to build your own server and implementations may vary depending on your project.
+For the advanced version a complete "How To" will not be explained since it would be necessary to build your own server and implementations may vary depending on your project.
 
-1. You will need to implement a server capable of handling http requests
+1. You will need to implement a server capable of handling HTTP requests
 2. Use Google auth protocol API to contact Google Store and perform verification.
-3. Then from the client side (GameMaker) you can create an [http_get](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Asynchronous_Functions/HTTP/http_get.htm) request building your own url and querying the server for verification.
+3. Then from the client side (GameMaker) you can create an [`http_get`](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Asynchronous_Functions/HTTP/http_get.htm) request building your own URL and querying the server for verification.
 
 This is implemented in the demo project but is commented out, but you can go in and test it if you need to. To debug the provided IAP verification server follow these simple steps:
 
-1. make sure you have node-js installed on your system ([installation](https://nodejs.org/en/))
-2. extract the ”nodejs-verification-server.zip” into a folder of your liking (desktop)
-3. using a command prompt navigate to the “nodejs-verification-server” folder
-4. use the command npm install (to install the dependencies)
-5. follow the instructions in the file private/credentials.js to create your API access key.
-6. use the command npm start (to start the server)
+1. Make sure you have Node.js installed on your system ([installation](https://nodejs.org/en/))
+2. Extract the "**nodejs-verification-server.zip**" into a folder of your liking (desktop)
+3. Using a command prompt, navigate to the "**nodejs-verification-server**" folder
+4. Use the command `npm install` (to install the dependencies)
+5. Follow the instructions in the file "**private/credentials.js**" to create your API access key.
+6. Use the command `npm start` (to start the server)
 
 Now follow these next steps on the client side (GameMaker project):
 
-1. Go to the Async IAP Event inside Obj_GooglePlayBilling and uncomment the code block that is there.
-2. Replace the address value with your local machine IP address (you can check that using ipconfig in your command prompt window). An example for the address we can use is “192.168.1.129”.
+1. Go to the Async IAP Event inside `Obj_GooglePlayBilling` and uncomment the code block that is there.
+2. Replace the **address** value with your local machine IP address (you can check that using `ipconfig` in your command prompt window). An example for the address we can use is "**192.168.1.129**".
 
 ![](assets/images/cmd_ipconfig_output.png)
 
-3. You should now go to the `Game Options` -> `Android` -> `Permissions` -> `Inject to Android Application Tag`, and add the following code there:
+3. You should now go to the `Game Options` -> `Android` -> `Permissions` -> `Inject to Android Application Tag`, and add the following code there (see [`android:usesCleartextTraffic`](https://developer.android.com/guide/topics/manifest/application-element#usesCleartextTraffic)):
 
 ```
 android:usesCleartextTraffic="true"

@@ -1,6 +1,6 @@
 # GooglePlayBilling
 
-This wiki is currently being worked on and will be made available here once finished.
+This is the Google Play Billing extension which provides functionality to developers to sell digital products and content in their Android game. In this wiki you can find the full available API documentation and guides necessary to get started.
 
 ## Extension's Features
 
