@@ -51,10 +51,11 @@ switch(async_load[?"id"])
 		GPBilling_AddProduct(“single_time_purchase”);
 		GPBilling_AddProduct(“consumable_purchase”);
 		GPBilling_AddSubscription(“subscription_purchase”);
-		// After adding the products you want to use locally. you can now
+		// After adding the products you want to use locally, you can now
 		// query their information. This is required if you want to use
 		// any of the GPBilling_Sku_* functions.
-		// Start by querying the products first, only then query subscriptions.
+		// Start by querying the products first, only then query the subscriptions.
+		// Calling both at the same time may cause the Google API to error.
 		GPBilling_QueryProducts();
 
 		break;
@@ -70,9 +71,20 @@ switch(async_load[?"id"])
 	// @triggered by GPBilling_QueryProducts()
 	case gpb_product_data_response:
 
-		// At this point we have a product data response.
-		// Process the product data and then query the subscription data.
-		GPBilling_QuerySubscriptions();
+		// At this point we have a product data response from the call to
+		// GPBilling_QueryProducts. Check if it it successful and 
+		// if it is, query the subscriptions next.
+		var _json = async_load[? "json_response"];
+		var _map = json_decode(_json);
+		if _map[? "success"] == true
+			{
+				// Process the result of the products query first
+				
+
+				// Then query the subscriptions
+				GPBilling_QuerySubscriptions();
+			}
+		ds_map_destroy(_map);
 
 		break;
 	
@@ -82,12 +94,19 @@ switch(async_load[?"id"])
 		// At this point we have a subscription data response
 		// after first having received a product data response.
 		// Process this subscription data.
-		GPBilling_QuerySubscriptions();
+		var _json = async_load[? "json_response"];
+		var _map = json_decode(_json);
+		if _map[? "success"] == true
+			{
+				// Process the result of the subscriptions query first
+				
 
-		// Now that we know the product data and subscription data
-		// we can track what was purchased and what not.
-		// This is done using GPBilling_QueryPurchasesAsync with a given sku type.
-		GPBilling_QueryPurchasesAsync(gpb_purchase_skutype_inapp);
+				// Now that we know the product data and subscription data
+				// we can track what was purchased and what not.
+				// This is done using GPBilling_QueryPurchasesAsync with a given sku type.
+				GPBilling_QueryPurchasesAsync(gpb_purchase_skutype_inapp);
+			}
+		ds_map_destroy(_map);
 
 		break;
 }
