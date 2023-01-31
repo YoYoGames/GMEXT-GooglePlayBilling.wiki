@@ -392,19 +392,53 @@ switch(async_load[? "id"])
 
 The last type of IAP you might encounter are subscriptions; this section will deal with how to purchase subscriptions. These purchases are bought and remain unavailable until the subscription period ends. The life-cycle of this type of purchase is:
 
-1. Connect to the store (see: Initialization)
-2. Add the products/subscriptions locally (see: Initialization)
+1. Connect to the store (see: [Initialization](#initialization))
+2. Add the products/subscriptions locally (see: [Initialization](#initialization))
 3. Purchasing the subscription
-4. Waiting for a receipt callback & verifying the purchase (see: Verification)
-5. Acknowledging the purchased (see: One-time Purchases)
-6. Waiting for a acknowledge callback (see: One-time Purchases)
-7. Rewarding the user with the corresponding item (see: One-time Purchases)
+4. Waiting for a receipt callback & verifying the purchase (see: [Verification](#verification))
+5. Acknowledging the purchased (see: [One-time Purchases](#one-time-purchases))
+6. Waiting for a acknowledge callback (see: [One-time Purchases](#one-time-purchases))
+7. Rewarding the user with the corresponding item (see: [One-time Purchases](#one-time-purchases))
 
 These steps are essential for correct use of the API. For a quick set up let's look into the fully documented code sample provided below.
 
 Step 3 - For this guide the only change occurs during purchase and we shall cover the changes from previous purchase.
 
-The main difference is in the [GPBilling_PurchaseSubscription](Functions#gpbilling_purchasesubscription) function; this function must be used when we want to purchase an item that is a subscription.
+```gml
+// Early exit if the operating system is not Android
+// This check will prevent the IAP code to run if we are running the project
+// in an unsupported operating system.
+if (os_type != os_android) exit;
+
+// Early exit if there is no connection to the store.
+if (!GPBilling_IsStoreConnected()) exit;
+
+// Proceed to purchase the product
+// We need to make sure we added the product locally using the correct SKU
+// identifier so this product is available for purchase.
+var _error = GPBilling_PurchaseSubscription("subscription_purchase");
+
+// The function above also returns an error code that can be checked against
+// the gbp_error_* constants
+switch(_error)
+{
+	case gpb_error_not_initialised:
+		// The API has not been initialised yet.
+		break;
+	case gpb_error_no_sku:
+		// There are no SKUs in the product/subscription list.
+		break;
+	case gpb_error_selected_sku_list_empty:
+		// There are no SKUs in the product list (although there might be
+		// in the subscription list).
+		break;
+	case gpb_no_error:
+		// There were no errors, we should expect a response callback
+		break;
+}
+```
+
+The main difference is in the [`GPBilling_PurchaseSubscription`](Functions#gpbilling_purchasesubscription) function; this function must be used when we want to purchase an item that is a subscription.
 
 ## Verification
 
