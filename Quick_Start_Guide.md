@@ -72,7 +72,7 @@ switch(async_load[?"id"])
 	case gpb_product_data_response:
 
 		// At this point we have a product data response from the call to
-		// GPBilling_QueryProducts. Check if it it successful and 
+		// GPBilling_QueryProducts. Check if it is successful and 
 		// if it is, query the subscriptions next.
 		var _json = async_load[? "json_response"];
 		var _map = json_decode(_json);
@@ -99,7 +99,7 @@ switch(async_load[?"id"])
 		if _map[? "success"] == true
 			{
 				// Process the result of the subscriptions query first
-				
+
 
 				// Now that we know the product data and subscription data
 				// we can track what was purchased and what not.
@@ -125,53 +125,61 @@ Let’s jump into the fully documented code sample below:
 ```gml
 // After the first two steps are complete we can now use the extension
 // functionality to help with the process.
+// For this we first make a call to GPBilling_QueryPurchasesAsync
+// that will trigger a gpb_query_purchase_async response in the IAP event: 
 
-// Query an array of purchases of type "inapp" (consumables/permanent)
-var queryJson = GPBilling_QueryPurchases(gpb_purchase_skutype_inapp);
-
-// If there is an error during the query the function returns an empty string
-// so we need to check for that.
-if (queryJson != “”)
+switch(async_load[?"id"])
 {
-	// Now we can proceed. We will use json_parse since it generates
-	// structs/arrays that are easier to handle and don’t need manual
-	// disposal.
-	var queryData = json_parse(queryJson);
+	// Other cases...
 
-	// The query data now has a ‘success’ variable that holds a boolean
-	// depending on whether or not the query was successful.
-	if (queryData.success)
-	{
-		// We can now access the ‘purchases’ array that stores a list of
-		// all the products owned by the user.
-		var purchasesArray = queryData.purchases;
+	case gpb_query_purchase_async:
 
-		// Loop through the array of purchases
-		var purchase, purchasesCount = array_length(purchasesArray);
-		for (var i = 0; i < purchasesCount; i++)
-		{
-			purchase = purchasesArray[i];
+		if (async_load[? "success"])
+    	{
+			var queryJson = async_load[? "response_json"];
 
-			// Now we have access to all the purchase data that can be
-			// stored for later use; please refer to the previous
-			// version’s documentation for more details.
-			//
-			// 	purchase.orderId
-			// 	purchase.packageName
-			// 	purchase.productId
-			// 	purchase.purchaseTime
-			// 	purchase.purchaseState
-			// 	purchase.autoRenewing
-			//	purchase.acknowledged
-			//
+			// Now we can proceed. We will use json_parse since it generates
+			// structs/arrays that are easier to handle and don’t need manual
+			// disposal.
+			var queryData = json_parse(queryJson);
+
+			// The query data now has a 'success' variable that holds a boolean
+			// depending on whether or not the query was successful.
+			if (queryData.success)
+			{
+				// We can now access the 'purchases' array that stores a list of
+				// all the products owned by the user.
+				var purchasesArray = queryData.purchases;
+
+				// Loop through the array of purchases
+				var purchase, purchasesCount = array_length(purchasesArray);
+				for (var i = 0; i < purchasesCount; i++)
+				{
+					purchase = purchasesArray[i];
+
+					// Now we have access to all the purchase data that can be
+					// stored for later use; please refer to the previous
+					// version's documentation for more details.
+					//
+					// 	purchase.orderId
+					// 	purchase.packageName
+					// 	purchase.productId
+					// 	purchase.purchaseTime
+					// 	purchase.purchaseState
+					// 	purchase.autoRenewing
+					//	purchase.acknowledged
+					//
+				}
+			}
+			else
+			{
+				// Data query was not successful at this point so there is an
+				// extra property available - 'responseCode' - that will store one
+				// of the Google Play Store error codes (Error Type).
+			}
 		}
-	}
-	else
-	{
-		// Data query was not successful at this point so there is an
-		// extra property available - ‘responseCode’ - that will store one
-		// of the Google Play Store error codes (Error Type).
-	}
+
+		break;
 }
 ```
 
