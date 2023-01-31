@@ -337,7 +337,56 @@ These steps are essential for a correct use of the API. For a quick set up let's
 
 Step 5 - For this specific case we will start the guide mid-way through since you can follow the previous section to understand how it works. The main changes occur after the purchase has been verified.
 
+```gml
+// At this point we should now verify the purchase
+// there is a section on that later (see Verification)
+if (__yourVerificationMethod__)
+{
+	// At this point the purchase was verified and
+	// we should now proceed to consume it.
+	var err = GPBilling_ConsumePurchase(token);
+
+	// We will store the purchase token so we can
+	// check the consumption event (this is not
+	// the ideal method to use).
+	global.consumablePurchaseToken = token;
+
+	// The return value from the function call above
+	// is either: gpb_error_unknown or gpb_no_error.
+}
+```
+
 Step 6/7 - Given that the code above didn't produce any errors we can listen to the callback response using the Async In-App Purchase event and reward the user accordingly, following the code below:
+
+```gml
+switch(async_load[? "id"])
+{
+	case gpb_consume_purchase_response:
+
+		// Convert JSON string into data struct
+		var responseData = json_parse(async_load[?"response_json"]);
+
+		// Check if tokens match
+		if (responseData.purchaseToken == global.consumablePurchaseToken)
+		{
+			// At this point we know the event refers to this in-app
+			// purchase. Now we need to check if the purchase
+			// consumption was successful (there is a 'success'
+			// property we can use for that purpose).
+			if (responseData.success)
+			{
+				// At this point the purchase was successfully
+				// consumed succeeded. We can now REWARD THE USER.
+			}
+			else
+			{
+				// At this point the purchase failed to be consumed.
+				// We can act accordingly.
+			}
+		}
+		break;
+}
+```
 
 ## Subscriptions
 
