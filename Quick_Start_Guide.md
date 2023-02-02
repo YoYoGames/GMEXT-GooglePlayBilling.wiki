@@ -329,8 +329,8 @@ One other type of IAPs is the consumables; this section will deal with them. The
 2. Add the products/subscriptions locally (see: [Initialization](#initialization))
 3. Purchasing the product (see: [One-time Purchases](#one-time-purchases))
 4. Waiting for a receipt callback & verifying the purchase (see: [Verification](#verification))
-5. Consume the purchase
-6. Waiting for a Consume callback
+5. **Consume the purchase**
+6. **Waiting for a Consume callback**
 7. Rewarding the user with the corresponding item.
 
 These steps are essential for a correct use of the API. For a quick set up let's look into the fully documented code sample provided below.
@@ -394,7 +394,7 @@ The last type of IAP you might encounter are subscriptions; this section will de
 
 1. Connect to the store (see: [Initialization](#initialization))
 2. Add the products/subscriptions locally (see: [Initialization](#initialization))
-3. Purchasing the subscription
+3. **Purchasing the subscription**
 4. Waiting for a receipt callback & verifying the purchase (see: [Verification](#verification))
 5. Acknowledging the purchased (see: [One-time Purchases](#one-time-purchases))
 6. Waiting for a acknowledge callback (see: [One-time Purchases](#one-time-purchases))
@@ -468,6 +468,8 @@ if(GPBilling_Purchase_VerifySignature(purchaseJsonStr, signature))
 }
 ```
 
+As you can see the main problem with this approach is that we are passing the signature and a plain JSON file with purchase information around and that is not a good idea.
+
 ### Advanced Version
 
 For the advanced version a complete "How To" will not be explained since it would be necessary to build your own server and implementations may vary depending on your project.
@@ -478,7 +480,7 @@ For the advanced version a complete "How To" will not be explained since it woul
 
 This is implemented in the demo project but is commented out, but you can go in and test it if you need to. To debug the provided IAP verification server follow these simple steps:
 
-1. Make sure you have Node.js installed on your system ([installation](https://nodejs.org/en/))
+1. Make sure you have **Node.js** installed on your system ([installation](https://nodejs.org/en/))
 2. Extract the "**nodejs-verification-server.zip**" into a folder of your liking (desktop)
 3. Using a command prompt, navigate to the "**nodejs-verification-server**" folder
 4. Use the command `npm install` (to install the dependencies)
