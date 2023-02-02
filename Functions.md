@@ -1,5 +1,5 @@
 <a id="top"></a>
-<!-- Page HTML do not touch -->Syntax
+<!-- Page HTML do not touch -->
 <a /><p align="right">[Back To Top](#top)</p>
 
 ## GPBilling_Init
