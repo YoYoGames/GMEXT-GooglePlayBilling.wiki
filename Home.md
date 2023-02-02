@@ -8,7 +8,7 @@ This is the Google Play Billing extension which provides functionality to develo
 * Query products/subscription/purchase information
 * Purchase products/subscriptions
 * Acknowledge/Consume purchases
-* Verify purchases using signature/own server ([Verification](Verification))
+* Verify purchases using signature/own server ([Verification](Quick_Start_Guide#verification))
 
 ## Setup
 

@@ -219,7 +219,7 @@ switch(_error)
 	case gpb_error_not_initialised:
 		// The API has not been initialised yet.
 		break;
-	case gpb_error_no_sku:
+	case gpb_error_no_skus:
 		// There are no SKUs in the product/subscription list.
 		break;
 	case gpb_error_selected_sku_list_empty:
@@ -425,7 +425,7 @@ switch(_error)
 	case gpb_error_not_initialised:
 		// The API has not been initialised yet.
 		break;
-	case gpb_error_no_sku:
+	case gpb_error_no_skus:
 		// There are no SKUs in the product/subscription list.
 		break;
 	case gpb_error_selected_sku_list_empty:
