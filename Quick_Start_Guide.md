@@ -475,7 +475,7 @@ As you can see the main problem with this approach is that we are passing the si
 For the advanced version a complete "How To" will not be explained since it would be necessary to build your own server and implementations may vary depending on your project.
 
 1. You will need to implement a server capable of handling HTTP requests
-2. Use Google auth protocol API to contact Google Store and perform verification.
+2. Use [Google auth protocol API](https://developers.google.com/identity/protocols/oauth2) to contact Google Store and perform verification.
 3. Then from the client side (GameMaker) you can create an [`http_get`](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Asynchronous_Functions/HTTP/http_get.htm) request building your own URL and querying the server for verification.
 
 This is implemented in the demo project but is commented out, but you can go in and test it if you need to. To debug the provided IAP verification server follow these simple steps:
