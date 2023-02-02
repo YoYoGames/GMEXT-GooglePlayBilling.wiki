@@ -1,5 +1,5 @@
 <a id="top"></a>
-<!-- Page HTML do not touch -->
+<!-- Page HTML do not touch -->Syntax
 <a /><p align="right">[Back To Top](#top)</p>
 
 ## GPBilling_Init
@@ -41,8 +41,8 @@ To check the availability of the Play Store, the function will also trigger one 
 
 |Constant|Value|Description|
 |---|---|---|
-|gpb_store_connect|2005|The API has connected to the Google Play store.|
-|gpb_store_connect_failed|2006|The API has failed to connect to the Google Play store.|
+|gpb_store_connect|2005|The API has connected to the Google Play Store.|
+|gpb_store_connect_failed|2006|The API has failed to connect to the Google Play Store.|
 
 ### Syntax
 
@@ -180,6 +180,11 @@ GPBilling_AddProduct(product_id);
 
 > [Error Type constant](Constants#error-type) `gpb_error_unknown` or `gpb_no_error`
 
+|Constant|Actual Value|Description|
+|---|---|---|
+|`gpb_error_unknown`|-1|This error indicates that the product being added is not unique (i.e. the product ID has already been added to the internal product list).|
+|`gpb_no_error`|0|The product was successfully added to the internal product list.|
+
 ### Example
 
 The following code is being called from the [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) when it has been triggered by the function [`GPBilling_ConnectToStore`](#gpbilling_connecttostore).
@@ -203,7 +208,7 @@ switch (_eventId)
 
 ## GPBilling_AddSubscription
 
-This function can be used to add a subscription product to the internal product list for purchase. You supply the Product ID (as a string, the same as the product ID on the Google Play console for the game), and the function will return one of the constants listed below.
+This function can be used to add a **subscription** product to the internal product list for purchase. You supply the Product ID (as a string, the same as the product ID on the Google Play console for the game), and the function will return one of the constants listed below.
 
 For consumable products, you should be using the function [`GPBilling_AddProduct`](#gpbilling_addproduct).
 
@@ -220,6 +225,11 @@ GPBilling_AddSubscription(product_id);
 ### Returns
 
 > [Error Type constant](Constants#error-type) (`gpb_error_unknown` or `gpb_no_error`)
+
+|Constant|Actual Value|Description|
+|---|---|---|
+|`gpb_error_unknown`|-1|This error indicates that the product being added is not unique (i.e. the product ID has already been added to the internal product list).|
+|`gpb_no_error`|0|The product was successfully added to the internal product list.|
 
 ### Example
 
@@ -244,11 +254,11 @@ switch (_eventId)
 
 ## GPBilling_QueryProducts
 
-This function can be used to query the state of any consumable products (for subscriptions, please use the function [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions)). This function will generate an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map "**id**" key holds the constant **gpb_product_data_response**, as well as the key "**json_response**". This key contains a JSON object string, which – when decoded using [json_decode](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) – will contain a DS map. This map will have the key "**success**" - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key "**skuDetails**" (only if "success" is true). The "skuDetails" key will, in turn, hold a DS list ID where each entry into the list contains a DS map ID with the details for each of the activated IAP products.
+This function can be used to query the state of any **consumable** products (for subscriptions, please use the function [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions)). This function will generate an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map "**id**" key holds the constant **gpb_product_data_response**, as well as the key "**json_response**". This key contains a JSON object string, which – when decoded using [json_decode](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) – will contain a DS map. This map will have the key "**success**" - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key "**skuDetails**" (only if "success" is true). The "skuDetails" key will, in turn, hold a DS list ID where each entry into the list contains a DS map ID with the details for each of the activated IAP products.
 
 The DS map for each individual product will contain the following keys:
 
-* "*skuDetailsToken*" – This is a unique token created by Google for the details request.
+* "**skuDetailsToken**" – This is a unique token created by Google for the details request.
 * "**productId**" – The product ID (SKU, a string) as listed on the Google Play console for the game.
 * "**type**" – The [SKU type](Constants#sku-type) for the product. Will be one of the following constants:
 
@@ -296,7 +306,7 @@ switch (_eventId)
     }
 ```
 
-The query products function will then trigger another call to the [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), which can be parsed by adding another case to the switch, this time checking the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) key "id" for the constant `gpb_product_data_response`. Something like this:
+The query products function will then trigger another call to the [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), which can be parsed by adding another case to the switch, this time checking the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) key "**id**" for the constant `gpb_product_data_response`. Something like this:
 
 ```gml
 case gpb_product_data_response:
@@ -385,7 +395,7 @@ switch (_eventId)
     }
 ```
 
-The query subscriptions function will then trigger another call to the Asynchronous IAP Event, which can be parsed by adding another case to the switch, this time checking the async_load key "**id**" for the constant `gpb_subscription_data_response`, something like this:
+The query subscriptions function will then trigger another call to the Asynchronous IAP Event, which can be parsed by adding another case to the switch, this time checking the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) key "**id**" for the constant `gpb_subscription_data_response`, something like this:
 
 ```gml
 case gpb_subscription_data_response:
@@ -693,10 +703,14 @@ GPBilling_AcknowledgePurchase(purchase_token);
 |---|---|---|
 |purchase_token|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique string token for the purchase being acknowledged.|
 
-
 ### Returns
 
 > [Error Type Constant](Constants#error-type) (`gpb_no_error` or `gpb_error_unknown`)
+
+|Constant|Value|Description|
+|---|---|---|
+|`gpb_error_unknown`|-1|There was an unknown error preventing the Billing API from creating an acknowledgment request.|
+|`gpb_no_error`|0|The Billing API has created an acknowledgment request correctly.|
 
 ### Example
 
@@ -784,6 +798,11 @@ GPBilling_ConsumeProduct(purchase_token);
 
 > [Error Type Constant](Constants#error-type) (`gpb_no_error` or `gpb_error_unknown`)
 
+|Constant|Value|Description|
+|---|---|---|
+|`gpb_error_unknown`|-1|There was an unknown error preventing the Billing API from creating a consume request.|
+|`gpb_no_error`|0|The Billing API has created a consume request correctly.|
+
 ### Example
 
 This example shows how you'd deal with the callback in the [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) for a consumed product (for an example of when the [`GPBilling_ConsumeProduct`](#gpbilling_consumeproduct) function should be called, see the Example for the function [`GPBilling_PurchaseProduct`](#gpbilling_purchaseproduct)):
@@ -845,7 +864,7 @@ GPBilling_Sku_GetDescription(sku);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 
 ### Returns
@@ -877,7 +896,7 @@ draw_text(x, y + 64, _price);
 This function will return the Trial Period as defined on the Google Play Developer Console for the given SKU (product ID). You supply the product ID as a string, and the function will return a string in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format, for example "P7D" which would equate to seven days.
 
 
-> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) first, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
+> __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
 > __::warning:: IMPORTANT__ This function is only valid for subscriptions which have a trial period configured.
 
@@ -889,7 +908,7 @@ GPBilling_Sku_GetFreeTrialPeriod(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 ### Returns
 
@@ -917,7 +936,7 @@ draw_text(x, y + 64, "Trial Period: " + _days + " days");
 
 ## GPBilling_Sku_GetIconUrl
 
-This function will return the URL for the icon of the given SKU (product ID) as created on the Google Play Developer Console. You supply the product ID as a string, and the function will return a string with the URL. You can then use the [`sprite_add()`](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Asset_Management/Sprites/Sprite_Manipulation/sprite_add.htm) function to retrieve this image (which will trigger an Asynchronous Image Loaded Event) and then display it in your game.
+This function will return the URL for the icon of the given SKU (product ID) as created on the Google Play Developer Console. You supply the product ID as a string, and the function will return a string with the URL. You can then use the [`sprite_add()`](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Asset_Management/Sprites/Sprite_Manipulation/sprite_add.htm) function to retrieve this image (which will trigger an [Asynchronous Image Loaded event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/Image_Loaded.htm)) and then display it in your game.
 
 > __:information_source: NOTE__ This function requires you to have called [`GPBilling_QueryProducts`](#gpbilling_queryproducts) or [`GPBilling_QuerySubscriptions`](#gpbilling_querysubscriptions) *first*, but once those have returned their respective Async callbacks, this function can be used anywhere in your game code to retrieve the required information.
 
@@ -929,7 +948,7 @@ GPBilling_Sku_GetIconUrl(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 ### Returns
 
@@ -977,7 +996,7 @@ GPBilling_Sku_GetIntroductoryPrice(sku);
 
 |Argument|Type|Description|
 |---|---|---|
-|sku|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
+|sku|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 
 ### Returns
@@ -1020,7 +1039,7 @@ GPBilling_Sku_GetIntroductoryPriceAmountMicros(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 ### Returns
 
@@ -1070,11 +1089,11 @@ GPBilling_Sku_GetIntroductoryPriceCycles(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 ### Returns
 
-> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm) Description
+> [String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)
 
 ### Example
 
@@ -1113,7 +1132,7 @@ GPBilling_Sku_GetIntroductoryPricePeriod(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 ### Returns
 
@@ -1155,7 +1174,7 @@ GPBilling_Sku_GetOriginalJson(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 
 ### Returns
@@ -1194,7 +1213,7 @@ GPBilling_Sku_GetOriginalPrice(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 
 ### Returns
@@ -1235,7 +1254,7 @@ GPBilling_Sku_GetOriginalPriceAmountMicros(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 
 ### Returns
@@ -1287,7 +1306,7 @@ GPBilling_Sku_GetPrice(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 
 ### Returns
@@ -1328,7 +1347,7 @@ GPBilling_Sku_GetPriceAmountMicros(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 
 ### Returns
@@ -1378,7 +1397,7 @@ GPBilling_Sku_GetPriceCurrencyCode(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 
 ### Returns
@@ -1430,7 +1449,7 @@ GPBilling_Sku_GetSubscriptionPeriod(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Description|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 
 ### Returns
@@ -1471,7 +1490,7 @@ GPBilling_Sku_GetTitle(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 
 ### Returns
@@ -1512,7 +1531,7 @@ GPBilling_Sku_GetType(product_id);
 
 |Argument|Type|Description|
 |---|---|---|
-|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU ID of the product.|
+|product_id|[String](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
 
 
 ### Returns
@@ -1700,7 +1719,7 @@ This function replaces `GPBilling_QueryPurchases` and works in an asynchronous m
 |gpb_purchase_skutype_inapp|"inapp"|This constant indicates that you are querying the purchase state of consumable products.|
 |gpb_purchase_skutype_subs|"subs"|This constant indicates that you are querying the purchase state of subscription products.|
 
-This function will generate an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map "**id**" key holds the constant **gpb_query_purchase_async**, a "**sku_type**" key that contains the argument provided during the function call, as well as the key "**response_json**". This key contains a JSON object string, which – when decoded using [json_decode](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) – will contain a DS map. This map will have the key "**success**" - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key "**purchases**" (only if "success" is true).
+This function will generate an [Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [`async_load`](https://manual.yoyogames.com/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map "**id**" key holds the constant `gpb_query_purchase_async`, a "**sku_type**" key that contains the argument provided during the function call, as well as the key "**response_json**". This key contains a JSON object string, which – when decoded using [json_decode](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_decode.htm) – will contain a DS map. This map will have the key "**success**" - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key "**purchases**" (only if "success" is true).
 
 * "**success**" – This will be either `true` or `false` depending on whether the purchase query succeeded or not.
 
