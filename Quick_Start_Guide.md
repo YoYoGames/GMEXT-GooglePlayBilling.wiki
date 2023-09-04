@@ -74,7 +74,7 @@ switch(async_load[?"id"])
 		// GPBilling_QueryProducts. Check if it is successful and 
 		// if it is, query the subscriptions next.
 		var queryJson = async_load[? "json_response"];
-		var queryData = json_parse(_json);
+		var queryData = json_parse(queryJson);
 		if (queryData.success)
 			{
 				// Process the result of the products query here first
