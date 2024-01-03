@@ -93,7 +93,7 @@ switch(async_load[?"id"])
 		// after first having received a product data response.
 		// Process this subscription data.
 		var queryJson = async_load[? "json_response"];
-		var queryData = json_parse(_json);
+		var queryData = json_parse(queryJson);
 		if (queryData.success)
 			{
 				// Process the result of the subscriptions query here first
