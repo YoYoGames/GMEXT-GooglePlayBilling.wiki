@@ -2,18 +2,19 @@
 
 This section aims to deliver an easy and simple set of examples that should help you get
 started with your first project using the Google Play Billing extension. One thing to note before
-starting is that some function calls trigger async responses, which can be listened to using the
-ASYNC IN-APP PURCHASE event ([Asynchronous IAP Event](https://manual.yoyogames.com/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)).
+starting is that some function calls trigger async responses, which can be listened to using the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
 
 ## Initialization
 
 The first thing to look for when creating a Google Play Billing project in GameMaker using this extension is initializing your API.
 
-> __:information_source: NOTE__ In all code that follows it is assumed that you are calling [`GPBilling_Init`](Functions#gpbilling_init) yourself manually to initialize the extension. This part can be left out if you have the function set as the extension's Init function (the default).
+> [!NOTE]
+>
+>  In all code that follows it is assumed that you are calling [GPBilling_Init](billingclient#gpbilling_init) yourself manually to initialize the extension. This part can be left out if you have the function set as the extension's Init function (the default).
 
 ```gml
 // Before executing any other code we first need to initialize the Google Play
-// Billing API. This initialization is done with a simple function call and 
+// Billing API. This initialization is done with a simple function call and
 // requires no arguments.
 GPBilling_Init();
 
@@ -24,7 +25,7 @@ GPBilling_Init();
 var _error = GPBilling_ConnectToStore();
 
 // The return value of this function can be 'gpb_error_unknown' or
-// 'gpb_no_error' (these are constants, for more info see: Error Type)
+// 'gpb_no_error' (these are constants, for more info see: gpb_error_type)
 if (_error == gpb_error_unknown)
 {
 	// At this point we know there was an error while requesting for
@@ -37,7 +38,7 @@ else
 }
 ```
 
-Given that the code above didn't produce any errors, we can listen to the callback response using the Async In-App Purchase event, following the code below:
+Given that the code above didn't produce any errors, we can listen to the callback response using the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), following the code below:
 
 ```gml
 switch(async_load[?"id"])
@@ -71,14 +72,14 @@ switch(async_load[?"id"])
 	case gpb_product_data_response:
 
 		// At this point we have a product data response from the call to
-		// GPBilling_QueryProducts. Check if it is successful and 
+		// GPBilling_QueryProducts. Check if it is successful and
 		// if it is, query the subscriptions next.
-		var queryJson = async_load[? "json_response"];
-		var queryData = json_parse(queryJson);
-		if (queryData.success)
+		var _query_json = async_load[? "json_response"];
+		var _query_data = json_parse(_query_json);
+		if (_query_data.success)
 			{
 				// Process the result of the products query here first
-				// 
+				//
 
 				// Then query the subscriptions
 				GPBilling_QuerySubscriptions();
@@ -92,16 +93,16 @@ switch(async_load[?"id"])
 		// At this point we have a subscription data response
 		// after first having received a product data response.
 		// Process this subscription data.
-		var queryJson = async_load[? "json_response"];
-		var queryData = json_parse(queryJson);
-		if (queryData.success)
+		var _query_json = async_load[? "json_response"];
+		var _query_data = json_parse(_query_json);
+		if (_query_data.success)
 			{
 				// Process the result of the subscriptions query here first
-				// 
+				//
 
 				// Now that we know the product data and subscription data
 				// we can track what was purchased and what not.
-				// This is done using GPBilling_QueryPurchasesAsync with a given sku type.
+				// This is done using GPBilling_QueryPurchasesAsync with a given SKU type.
 				GPBilling_QueryPurchasesAsync(gpb_purchase_skutype_inapp);
 			}
 
@@ -115,7 +116,7 @@ Another important step while developing an app with IAP is to track what was pur
 
 1. Connect to the store (see: [Initialization](#initialization))
 2. Add the products/subscriptions locally (see: [Initialization](#initialization))
-3. Use the [`GPBilling_QueryPurchasesAsync`](Functions#gpbilling_querypurchasesasync) function with a given sku type ([Sku Type](Constants#sku-type))
+3. Use the [GPBilling_QueryPurchasesAsync](billingclient#gpbilling_querypurchasesasync) function with a given SKU type [gpb_purchase_skutype](billingclient#gpb_purchase_skutype)
 
 Let's jump into the fully documented code sample below:
 
@@ -123,7 +124,7 @@ Let's jump into the fully documented code sample below:
 // After the first two steps are complete we can now use the extension
 // functionality to help with the process.
 // For this we first make a call to GPBilling_QueryPurchasesAsync
-// that will trigger a gpb_query_purchase_async response in the IAP event: 
+// that will trigger a gpb_query_purchase_async response in the IAP event:
 
 switch(async_load[?"id"])
 {
@@ -133,38 +134,38 @@ switch(async_load[?"id"])
 
 		if (async_load[? "success"])
     	{
-			var queryJson = async_load[? "response_json"];
+			var _query_json = async_load[? "response_json"];
 
 			// Now we can proceed. We will use json_parse since it generates
 			// structs/arrays that are easier to handle and don't need manual
 			// disposal.
-			var queryData = json_parse(queryJson);
+			var _query_data = json_parse(_query_json);
 
 			// The query data now has a 'success' variable that holds a boolean
 			// depending on whether or not the query was successful.
-			if (queryData.success)
+			if (_query_data.success)
 			{
 				// We can now access the 'purchases' array that stores a list of
 				// all the products owned by the user.
-				var purchasesArray = queryData.purchases;
+				var _purchases_array = _query_data.purchases;
 
 				// Loop through the array of purchases
-				var purchase, purchasesCount = array_length(purchasesArray);
-				for (var i = 0; i < purchasesCount; i++)
+				var _purchase, _purchases_count = array_length(_purchases_array);
+				for (var i = 0; i < _purchases_count; i++)
 				{
-					purchase = purchasesArray[i];
+					_purchase = _purchases_array[i];
 
 					// Now we have access to all the purchase data that can be
 					// stored for later use; please refer to the documentation of
 					// GPBilling_QueryPurchasesAsync for more details.
 					//
-					// 	purchase.orderId
-					// 	purchase.packageName
-					// 	purchase.productId
-					// 	purchase.purchaseTime
-					// 	purchase.purchaseState
-					// 	purchase.autoRenewing
-					//	purchase.acknowledged
+					// 	_purchase.orderId
+					// 	_purchase.packageName
+					// 	_purchase.productId
+					// 	_purchase.purchaseTime
+					// 	_purchase.purchaseState
+					// 	_purchase.autoRenewing
+					//	_purchase.acknowledged
 					//
 				}
 			}
@@ -180,11 +181,11 @@ switch(async_load[?"id"])
 }
 ```
 
-Follow the same procedure for subscriptions replacing `gpb_purchase_skutype_inapp` with the other [SKU Type constant](Constants#sku-type) available to the API `gpb_purchase_skutype_subs`, the data collected on both runs will give you all the information you need on owned items.
+Follow the same procedure for subscriptions, replacing `gpb_purchase_skutype_inapp` with the other [gpb_purchase_skutype](billingclient#gpb_purchase_skutype) available to the API `gpb_purchase_skutype_subs`. The data collected on both runs will give you all the information you need on owned items.
 
 ## One-time Purchases
 
-There are three types of IAPs you might use in your project; this section will deal with one-time purchases. These purchases are bought only once and cannot be bought anymore after that. The life-cycle of this type of purchase is:
+There are three types of IAPs you might use in your project; this section will deal with one-time purchases. These purchases are bought only once and cannot be bought anymore after that. The life cycle of this type of purchase is:
 
 1. Connect to the store (see: [Initialization](#initialization))
 2. Add the products/subscriptions locally (see: [Initialization](#initialization))
@@ -192,7 +193,7 @@ There are three types of IAPs you might use in your project; this section will d
 4. Waiting for a receipt callback & verifying the purchase (see: [Verification](#verification))
 5. Acknowledging the purchase
 6. Waiting for an Acknowledge callback
-7. Rewarding the user with the corresponding item.
+7. Rewarding the user with the corresponding item
 
 These steps are essential for correct use of the API. For a quick set-up let's look into the fully documented code sample provided below (the first two steps can be checked above).
 
@@ -200,7 +201,7 @@ Step 3 - For this specific case we are using a button click to trigger the purch
 
 ```gml
 // Early exit if the operating system is not Android
-// This check will prevent the IAP code to run if we are running the project
+// This check will prevent the IAP code from running if we are running the project
 // in an unsupported operating system.
 if (os_type != os_android) exit;
 
@@ -245,42 +246,42 @@ switch(async_load[?"id"])
 
 		// We look at the async load for a 'response_json', since it is a
 		// json string we can use 'json_parse' on it.
-		var responseData = json_parse(async_load[?"response_json"]);
-		
+		var _response_data = json_parse(async_load[?"response_json"]);
+
 		// There is a 'success' variable that holds a boolean depending on
 		// whether or not the purchase was successful.
-		if (responseData.success)
+		if (_response_data.success)
 		{
-			var purchases = responseData.purchases;
-			var purchasesCount = array_length(purchases);
+			var _purchases = _response_data.purchases;
+			var _purchases_count = array_length(_purchases);
 
 			// We will loop through everything because there could be
 			// more than one purchase being triggered.
-			for(var i = 0; i < purchasesCount; i++)
+			for(var i = 0; i < _purchases_count; i++)
 			{
-				var purchase = purchases[i];
+				var _purchase = _purchases[i];
 
-				var sku = purchase.productId;
+				var _sku = _purchase.productId;
 
 				// At this point we will check if this SKU corresponds
 				// to the purchase we just made, ideally this should
 				// be done using a more automated approach.
-				if (sku != "single_time_purchase") continue;
+				if (_sku != "single_time_purchase") continue;
 
-				var token = purchase.purchaseToken;
-			
+				var _token = _purchase.purchaseToken;
+
 				// At this point we should now verify the purchase
 				// there is a section on that later (see Verification)
 				if (__yourVerificationMethod__)
 				{
 					// At this point the purchase was verified and
 					// we should now proceed to acknowledgement
-					var err = GPBilling_AcknowledgePurchase(token);
+					var _err = GPBilling_AcknowledgePurchase(_token);
 
 					// We will store the purchase token so we can
 					// check the acknowledgement event, this is not
 					// the ideal method to use.
-					global.singleTimePurchaseToken = token;
+					global.singleTimePurchaseToken = _token;
 
 					// The return value from the function call above
 					// is either: gpb_error_unknown or gpb_no_error.
@@ -299,14 +300,14 @@ switch(async_load[?"id"])
 	case gpb_acknowledge_purchase_response:
 
 		// Convert JSON string into data struct
-		var responseData = json_parse(async_load[?"response_json"]);
+		var _response_data = json_parse(async_load[?"response_json"]);
 
 		// Check if tokens match
-		if (responseData.purchaseToken == global.singleTimePurchaseToken)
+		if (_response_data.purchaseToken == global.singleTimePurchaseToken)
 		{
 			// At this point we know the event refers to this in-app
 			// purchase. Now we need to check if there are any errors.
-			if (responseData.responseCode == gpb_no_error)
+			if (_response_data.responseCode == gpb_no_error)
 			{
 				// At this point the purchase acknowledgement
 				// succeeded. We can now REWARD THE USER.
@@ -323,7 +324,7 @@ switch(async_load[?"id"])
 
 ## Consumables
 
-One other type of IAPs is the consumables; this section will deal with them. These purchases can be bought multiple times. The life-cycle of this type of purchase is mostly similar to the previous section ([One-time Purchases](#one-time-purchases)) with just a couple of changes:
+One other type of IAPs is the consumables; this section will deal with them. These purchases can be bought multiple times. The life cycle of this type of purchase is mostly similar to the previous section ([One-time Purchases](#one-time-purchases)) with just a couple of changes:
 
 1. Connect to the store (see: [Initialization](#initialization))
 2. Add the products/subscriptions locally (see: [Initialization](#initialization))
@@ -335,7 +336,7 @@ One other type of IAPs is the consumables; this section will deal with them. The
 
 These steps are essential for a correct use of the API. For a quick set up let's look into the fully documented code sample provided below.
 
-Step 5 - For this specific case we will start the guide mid-way through since you can follow the previous section to understand how it works. The main changes occur after the purchase has been verified.
+Step 5 - For this specific case we will start the guide midway through since you can follow the previous section to understand how it works. The main changes occur after the purchase has been verified.
 
 ```gml
 // At this point we should now verify the purchase
@@ -344,12 +345,12 @@ if (__yourVerificationMethod__)
 {
 	// At this point the purchase was verified and
 	// we should now proceed to consume it.
-	var err = GPBilling_ConsumePurchase(token);
+	var _err = GPBilling_ConsumePurchase(_token);
 
 	// We will store the purchase token so we can
 	// check the consumption event (this is not
 	// the ideal method to use).
-	global.consumablePurchaseToken = token;
+	global.consumablePurchaseToken = _token;
 
 	// The return value from the function call above
 	// is either: gpb_error_unknown or gpb_no_error.
@@ -364,19 +365,19 @@ switch(async_load[? "id"])
 	case gpb_consume_purchase_response:
 
 		// Convert JSON string into data struct
-		var responseData = json_parse(async_load[?"response_json"]);
+		var _response_data = json_parse(async_load[?"response_json"]);
 
 		// Check if tokens match
-		if (responseData.purchaseToken == global.consumablePurchaseToken)
+		if (_response_data.purchaseToken == global.consumablePurchaseToken)
 		{
 			// At this point we know the event refers to this in-app
 			// purchase. Now we need to check if the purchase
 			// consumption was successful (there is a 'success'
 			// property we can use for that purpose).
-			if (responseData.success)
+			if (_response_data.success)
 			{
 				// At this point the purchase was successfully
-				// consumed succeeded. We can now REWARD THE USER.
+				// consumed; it succeeded. We can now REWARD THE USER.
 			}
 			else
 			{
@@ -390,7 +391,7 @@ switch(async_load[? "id"])
 
 ## Subscriptions
 
-The last type of IAP you might encounter are subscriptions; this section will deal with how to purchase subscriptions. These purchases are bought and remain unavailable until the subscription period ends. The life-cycle of this type of purchase is:
+The last type of IAP you might encounter are subscriptions; this section will deal with how to purchase subscriptions. These purchases are bought and remain unavailable until the subscription period ends. The life cycle of this type of purchase is:
 
 1. Connect to the store (see: [Initialization](#initialization))
 2. Add the products/subscriptions locally (see: [Initialization](#initialization))
@@ -406,8 +407,8 @@ Step 3 - For this guide the only change occurs during purchase and we shall cove
 
 ```gml
 // Early exit if the operating system is not Android
-// This check will prevent the IAP code to run if we are running the project
-// in an unsupported operating system.
+// This check will prevent the IAP code from running if we are
+// running the project in an unsupported operating system.
 if (os_type != os_android) exit;
 
 // Early exit if there is no connection to the store.
@@ -419,7 +420,7 @@ if (!GPBilling_IsStoreConnected()) exit;
 var _error = GPBilling_PurchaseSubscription("subscription_purchase");
 
 // The function above also returns an error code that can be checked against
-// the gbp_error_* constants
+// the gbp_error_* constants.
 switch(_error)
 {
 	case gpb_error_not_initialised:
@@ -442,7 +443,7 @@ The main difference is in the [`GPBilling_PurchaseSubscription`](Functions#gpbil
 
 ## Verification
 
-The verification step in a purchase life-cycle is very important and might be the entry point for spoofing your game. We can have two approaches for that; firstly, a more academic implementation that is more vulnerable and not recommended for enterprise standards, and secondly a more advanced implementation that requires the use of a personal server.
+The verification step in a purchase life cycle is very important and might be the entry point for spoofing your game. We can have two approaches for that; firstly, a more academic implementation that is more vulnerable and not recommended for enterprise standards, and secondly a more advanced implementation that requires the use of a personal server.
 
 ### Simple Version
 
@@ -454,14 +455,14 @@ For the simple version (the one used in the demo) we can use the **purchaseToken
 // subs and entitlements - using their own server.
 
 // The first step is to get the signature for the given token
-var signature = GPBilling_Purchase_GetSignature(token);
+var _signature = GPBilling_Purchase_GetSignature(_token);
 
 // Then we query the JSON information from the purchase
-var purchaseJsonStr = GPBilling_Purchase_GetOriginalJson(token);
+var _purchase_json_str = GPBilling_Purchase_GetOriginalJson(_token);
 
 // Then we call the function 'GPBilling_Purchase_VerifySignature' that will
 // take both previously queried values and verifies the signature
-if(GPBilling_Purchase_VerifySignature(purchaseJsonStr, signature))
+if(GPBilling_Purchase_VerifySignature(_purchase_json_str, _signature))
 {
 	// At this point the purchase was verified and we should now proceed to
 	// acknowledge or consume it.
@@ -474,9 +475,9 @@ As you can see the main problem with this approach is that we are passing the si
 
 For the advanced version a complete "How To" will not be explained since it would be necessary to build your own server and implementations may vary depending on your project.
 
-1. You will need to implement a server capable of handling HTTP requests
+1. You will need to implement a server capable of handling HTTP requests.
 2. Use [Google auth protocol API](https://developers.google.com/identity/protocols/oauth2) to contact Google Store and perform verification.
-3. Then from the client side (GameMaker) you can create an [`http_get`](https://manual.yoyogames.com/GameMaker_Language/GML_Reference/Asynchronous_Functions/HTTP/http_get.htm) request building your own URL and querying the server for verification.
+3. Then from the client side (GameMaker) you can create an [http_get](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asynchronous_Functions/HTTP/http_get.htm) request building your own URL and querying the server for verification.
 
 This is implemented in the demo project but is commented out, but you can go in and test it if you need to. To debug the provided IAP verification server follow these simple steps:
 
@@ -490,7 +491,7 @@ This is implemented in the demo project but is commented out, but you can go in 
 Now follow these next steps on the client side (GameMaker project):
 
 1. Go to the Async IAP Event inside `Obj_GooglePlayBilling` and uncomment the code block that is there.
-2. Replace the **address** value with your local machine IP address (you can check that using `ipconfig` in your command prompt window). An example for the address we can use is "**192.168.1.129**".
+2. Replace the **address** value with your local machine IP address (you can check that using `ipconfig` in your command prompt window). An example for the address we can use is `"192.168.1.129"`.
 
 ![](assets/images/cmd_ipconfig_output.png)
 
@@ -502,4 +503,6 @@ android:usesCleartextTraffic="true"
 
 4. Running the example project and buying the subscription will validate the subscription successfully and pop up the async message box.
 
-> __:information_source: NOTE__ This is a demo implementation of a dedicated server to verify your purchases. The included server is able to check both subscriptions and in-app purchases (consumables & single-time) and should give you an idea of how Google API interaction should be handled.
+> [!NOTE]
+>
+>  This is a demo implementation of a dedicated server to verify your purchases. The included server is able to check both subscriptions and in-app purchases (consumables & single-time) and should give you an idea of how Google API interaction should be handled.
