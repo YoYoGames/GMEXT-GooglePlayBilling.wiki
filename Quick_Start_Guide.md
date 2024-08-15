@@ -2,7 +2,7 @@
 
 This section aims to deliver an easy and simple set of examples that should help you get
 started with your first project using the Google Play Billing extension. One thing to note before
-starting is that some function calls trigger async responses, which can be listened to using the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
+starting is that some function calls trigger async responses, which can be listened to using the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
 
 ## Initialization
 
@@ -38,7 +38,7 @@ else
 }
 ```
 
-Given that the code above didn't produce any errors, we can listen to the callback response using the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), following the code below:
+Given that the code above didn't produce any errors, we can listen to the callback response using the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), following the code below:
 
 ```gml
 switch(async_load[?"id"])
@@ -439,7 +439,7 @@ switch(_error)
 }
 ```
 
-The main difference is in the [`GPBilling_PurchaseSubscription`](Functions#gpbilling_purchasesubscription) function; this function must be used when we want to purchase an item that is a subscription.
+The main difference is in the [`GPBilling_PurchaseSubscription`](billingclient#gpbilling_purchasesubscription) function; this function must be used when we want to purchase an item that is a subscription.
 
 ## Verification
 
@@ -477,7 +477,7 @@ For the advanced version a complete "How To" will not be explained since it woul
 
 1. You will need to implement a server capable of handling HTTP requests.
 2. Use [Google auth protocol API](https://developers.google.com/identity/protocols/oauth2) to contact Google Store and perform verification.
-3. Then from the client side (GameMaker) you can create an [http_get](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asynchronous_Functions/HTTP/http_get.htm) request building your own URL and querying the server for verification.
+3. Then from the client side (GameMaker) you can create an [http_get](https://manual.gamemaker.io/beta/en/GameMaker_Language/GML_Reference/Asynchronous_Functions/HTTP/http_get.htm) request building your own URL and querying the server for verification.
 
 This is implemented in the demo project but is commented out, but you can go in and test it if you need to. To debug the provided IAP verification server follow these simple steps:
 

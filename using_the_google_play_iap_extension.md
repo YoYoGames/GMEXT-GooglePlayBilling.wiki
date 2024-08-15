@@ -85,7 +85,7 @@ For more information on this, please see [here](https://developer.android.com/go
 
 ## Coding IAPs
 
-With that, everything is ready to start coding IAPs. See the [Quick Start Guide](Quick_Start_Guide) for detailed information.
+With that, everything is ready to start coding IAPs. See the [Quick Start Guide](quick_start_guide) for detailed information.
 
 > [!NOTE]
 >

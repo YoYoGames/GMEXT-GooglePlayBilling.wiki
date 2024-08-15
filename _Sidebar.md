@@ -1,6 +1,6 @@
-* ### [Google Play Billing](Home)
+* ### [Google Play Billing](home)
 * ### Guides
-  * ### [Using The Google Play IAP Extension](Using_The_Google_Play_IAP_Extension)
-  * ### [Quick Start Guide](Quick_Start_Guide)
+  * ### [Using The Google Play IAP Extension](using_the_google_play_iap_extension)
+  * ### [Quick Start Guide](quick_start_guide)
 * ### Modules
   * ### [BillingClient](billingclient)

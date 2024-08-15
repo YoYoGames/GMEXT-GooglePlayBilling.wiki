@@ -10,7 +10,7 @@ This is the Google Play Billing extension which provides functionality to develo
 * Query products/subscription/purchase information
 * Purchase products/subscriptions
 * Acknowledge/Consume purchases
-* Verify purchases using signature/own server ([Verification](Quick_Start_Guide#verification))
+* Verify purchases using signature/own server ([Verification](quick_start_guide#verification))
 
 ## Setup
 
@@ -22,8 +22,8 @@ Public Key` field; make sure this information is correct and you should be good 
 
 The following are guides for the Google Play Billing extension:
 
-* [Using The Google Play IAP Extension](Using_The_Google_Play_IAP_Extension)
-* [Quick Start Guide](Quick_Start_Guide)
+* [Using The Google Play IAP Extension](using_the_google_play_iap_extension)
+* [Quick Start Guide](quick_start_guide)
 
 ## Modules
 

@@ -82,6 +82,10 @@ This function initialises the Google Play Billing API.
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > N/A
@@ -110,9 +114,9 @@ The function will return one the [gpb_error_type](billingclient#gpb_error_type) 
 
 This function **must be called before calling any other IAP functions** and the return status should be `gpb_no_error`. This does not, however, mean that the Store is available, only that the connection *attempt* has been successful. Before you can successfully define, query or purchase any products, you must ensure that the connection is valid.
 
-To check the availability of the Play Store, the function will also trigger one of two callbacks in the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
+To check the availability of the Play Store, the function will also trigger one of two callbacks in the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
 
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
 
 <br>
 
@@ -124,6 +128,10 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [gpb_error_type](billingclient#gpb_error_type)
@@ -132,7 +140,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Triggers:**
 
-> [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+> [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
 
 If the initial returned status is `gpb_no_error`.
 
@@ -158,9 +166,9 @@ if (_init == gpb_error_unknown)
 
 > [!NOTE]
 >
->  If the connection request has failed, then we can – for example - call an [alarm](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/Instance_Variables/alarm.htm), where we can call this same code again to test for store connection periodically.
+>  If the connection request has failed, then we can – for example - call an [alarm[]](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/Instance_Variables/alarm.htm), where we can call this same code again to test for store connection periodically.
 
-Assuming the API has correctly requested a store connection, it will trigger an [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where you can check to see if the API has successfully connected to the Google Play Store or not:
+Assuming the API has correctly requested a store connection, it will trigger an [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where you can check to see if the API has successfully connected to the Google Play Store or not:
 
 ```gml
 if(os_type != os_android) exit;
@@ -225,6 +233,10 @@ This function checks if the Google Play Billing API currently has a connection t
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
@@ -261,6 +273,10 @@ The status can be one of `gpb_no_error`, `gpb_error_not_initialised` or `gpb_err
 > ```gml
 > GPBilling_GetStatus()
 > ```
+
+<br>
+
+ <br>
 
 <br>
 
@@ -307,6 +323,10 @@ For subscription products, you should be using the function [GPBilling_AddSubscr
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [gpb_error_type](billingclient#gpb_error_type)
@@ -315,7 +335,7 @@ For subscription products, you should be using the function [GPBilling_AddSubscr
 
 **Example:**
 
-The following code is being called from the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) when it has been triggered by the function [GPBilling_ConnectToStore](billingclient#gpbilling_connecttostore):
+The following code is being called from the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) when it has been triggered by the function [GPBilling_ConnectToStore](billingclient#gpbilling_connecttostore):
 
 ```gml
 var _eventId = async_load[? "id"];
@@ -366,6 +386,10 @@ For consumable products, you should be using the function [GPBilling_AddProduct]
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > N/A
@@ -374,7 +398,7 @@ For consumable products, you should be using the function [GPBilling_AddProduct]
 
 **Example:**
 
-The following code is being called from the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) when it has been triggered by the function [GPBilling_ConnectToStore](billingclient#gpbilling_connecttostore).
+The following code is being called from the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) when it has been triggered by the function [GPBilling_ConnectToStore](billingclient#gpbilling_connecttostore).
 
 ```gml
 var _eventId = async_load[? "id"];
@@ -407,13 +431,13 @@ switch (_eventId)
 
 This function can be used to query the state of any **consumable** products (for subscriptions, please use the function [GPBilling_QuerySubscriptions](billingclient#gpbilling_querysubscriptions)).
 
-This function will generate an [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map `"id"` key holds the constant `gpb_product_data_response`, as well as the key `"json_response"`.
+This function will generate an [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map `"id"` key holds the constant `gpb_product_data_response`, as well as the key `"json_response"`.
 
 > [!NOTE]
 >
->  You should NOT call this function at the same time as the equivalent subscription query, as this may cause the Google API to error. Instead, call one function, and then in the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) callback, call the other function if you need to.
+>  You should NOT call this function at the same time as the equivalent subscription query, as this may cause the Google API to error. Instead, call one function, and then in the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) callback, call the other function if you need to.
 
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
 
 <br>
 
@@ -425,6 +449,10 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > N/A
@@ -433,7 +461,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Triggers:**
 
-> [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+> [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
 
 |Key|Type|Description|
 |----|----|----|
@@ -444,7 +472,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Example:**
 
-The following code is being called from the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) when it has been triggered by the function [GPBilling_ConnectToStore](billingclient#gpbilling_connecttostore).
+The following code is being called from the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) when it has been triggered by the function [GPBilling_ConnectToStore](billingclient#gpbilling_connecttostore).
 
 ```gml
 var _event_id = async_load[? "id"];
@@ -465,7 +493,7 @@ switch (_event_id)
 }
 ```
 
-The query products function will then trigger another call to the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), which can be parsed by adding another case to the switch statement, this time checking the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) key `"id"` for the constant `gpb_product_data_response`. Something like this:
+The query products function will then trigger another call to the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), which can be parsed by adding another case to the switch statement, this time checking the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) key `"id"` for the constant `gpb_product_data_response`. Something like this:
 
 ```gml
 case gpb_product_data_response:
@@ -502,15 +530,15 @@ case gpb_product_data_response:
 
 This function can be used to query the state of any **subscription** products (for consumables, please use the function [GPBilling_QueryProducts](billingclient#gpbilling_queryproducts)).
 
-This function will generate an [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map `"id"` key holds the constant `gpb_subscription_data_response`, as well as the key `"json_response"`. This key contains a JSON object string that holds an [Array](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Arrays.htm) of [sku_details](billingclient#sku_details) structs.
+This function will generate an [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map `"id"` key holds the constant `gpb_subscription_data_response`, as well as the key `"json_response"`. This key contains a JSON object string that holds an [Array](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Arrays.htm) of [sku_details](billingclient#sku_details) structs.
 
 The DS map for each individual product will contain the following keys:
 
 > [!NOTE]
 >
->  You should NOT call this function at the same time as the equivalent products query, as this may cause the Google API to error. Instead, call one function, and then in the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) callback, call the other function if you need to.
+>  You should NOT call this function at the same time as the equivalent products query, as this may cause the Google API to error. Instead, call one function, and then in the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) callback, call the other function if you need to.
 
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
 
 <br>
 
@@ -522,6 +550,10 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > N/A
@@ -530,7 +562,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Triggers:**
 
-> [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+> [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
 
 |Key|Type|Description|
 |----|----|----|
@@ -541,7 +573,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Example:**
 
-The following code is being called from the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) when it has been triggered by the function [GPBilling_ConnectToStore](billingclient#gpbilling_connecttostore).
+The following code is being called from the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) when it has been triggered by the function [GPBilling_ConnectToStore](billingclient#gpbilling_connecttostore).
 
 ```gml
 var _event_id = async_load[? "id"];
@@ -555,7 +587,7 @@ switch (_event_id)
     }
 ```
 
-The query subscriptions function will then trigger another call to the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), which can be parsed by adding another case to the switch statement, this time checking the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) key `"id"` for the constant `gpb_subscription_data_response`, something like this:
+The query subscriptions function will then trigger another call to the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), which can be parsed by adding another case to the switch statement, this time checking the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) key `"id"` for the constant `gpb_subscription_data_response`, something like this:
 
 ```gml
 case gpb_subscription_data_response:
@@ -578,7 +610,7 @@ case gpb_subscription_data_response:
 
 > [!NOTE]
 >
->  After parsing the returned subscription data, we then call the function [GPBilling_QueryPurchasesAsync](billingclient#gpbilling_querypurchasesasync) to check for any purchases that haven't been consumed. If you haven't already queried consumable products, then you should probably do that first, then in the corresponding [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) callback, you'd check the purchase status.
+>  After parsing the returned subscription data, we then call the function [GPBilling_QueryPurchasesAsync](billingclient#gpbilling_querypurchasesasync) to check for any purchases that haven't been consumed. If you haven't already queried consumable products, then you should probably do that first, then in the corresponding [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) callback, you'd check the purchase status.
 
 <br>
 
@@ -590,15 +622,15 @@ case gpb_subscription_data_response:
 
 # GPBilling_PurchaseProduct
 
-This function sends a purchase request to the Billing API and attempts to purchase the product with the given ID. The ID value should be a string and is the product identifier name on the Google Play Console, for example `"buy_100_gold"`. The function will return one of the constants listed below to indicate the initial status of the purchase request, and then an [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered with the callback.
+This function sends a purchase request to the Billing API and attempts to purchase the product with the given ID. The ID value should be a string and is the product identifier name on the Google Play Console, for example `"buy_100_gold"`. The function will return one of the constants listed below to indicate the initial status of the purchase request, and then an [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered with the callback.
 
 The function returns one of `gpb_error_not_initialised`, `gpb_error_no_skus`, `gpb_error_selected_sku_list_empty` or `gpb_no_error`.
 
-The [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) callback will return the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map, which will contain an `"id"` key with the constant `gpb_iap_receipt` for a purchase request, as well as the key `"response_json"`, which will contain a JSON formatted string with the purchase data.
+The [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) callback will return the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map, which will contain an `"id"` key with the constant `gpb_iap_receipt` for a purchase request, as well as the key `"response_json"`, which will contain a JSON formatted string with the purchase data.
 
 Keep in mind that any NON-consumable purchases will also have the purchased state (1), as the Google Billing API makes no distinction between consumable and non-consumable and it's up to you to decide when and if a purchase is consumed. However, **all purchases must be *acknowledged* within 2 days of purchase**, even if they are not being consumed. This is done automatically when a consumable is used, however for non-consumables this must be done using the function [GPBilling_AcknowledgePurchase](billingclient#gpbilling_acknowledgepurchase). If you do not acknowledge a purchase within 2 days, it will be refunded.
 
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
 
 <br>
 
@@ -614,6 +646,10 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [gpb_error_type](billingclient#gpb_error_type)
@@ -622,7 +658,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Triggers:**
 
-> [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+> [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
 
 |Key|Type|Description|
 |----|----|----|
@@ -642,11 +678,11 @@ if (!GPBilling_IsStoreConnected()) exit;
 GPBilling_PurchaseProduct(product_id);
 ```
 
-You would then have something like the following code in the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) to deal with the purchase callback.
+You would then have something like the following code in the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) to deal with the purchase callback.
 
 > [!NOTE]
 >
->  The following code shows a simple purchase verification scheme, however you should ideally verify the purchase with an HTTP call to your server, supplying the returned token string, and then consume the purchase when you receive verification in the [HTTP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/HTTP.htm).
+>  The following code shows a simple purchase verification scheme, however you should ideally verify the purchase with an HTTP call to your server, supplying the returned token string, and then consume the purchase when you receive verification in the [Http Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/HTTP.htm).
 
 ```gml
 var _event_id = async_load[? "id"];
@@ -692,11 +728,11 @@ switch (_event_id)
 
 # GPBilling_PurchaseSubscription
 
-This function will send a subscription purchase request to the Billing API and attempt to subscribe to the product with the given ID. The ID value should be a string and is the subscription identifier name on the Google Play Console, for example `"improved_version"`. The function will return one of the constants listed below to indicate the initial status of the subscription request, and then an [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered with the callback.
+This function will send a subscription purchase request to the Billing API and attempt to subscribe to the product with the given ID. The ID value should be a string and is the subscription identifier name on the Google Play Console, for example `"improved_version"`. The function will return one of the constants listed below to indicate the initial status of the subscription request, and then an [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered with the callback.
 
 The function returns one of `gpb_error_not_initialised`, `gpb_error_no_skus`, `gpb_error_selected_sku_list_empty` or `gpb_no_error`.
 
-The [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) callback will return the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map, which will contain an `"id"` key with the constant `gpb_iap_receipt` for a purchase request, as well as the key `"response_json"`, which will contain a JSON formatted string with the purchase data.
+The [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) callback will return the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map, which will contain an `"id"` key with the constant `gpb_iap_receipt` for a purchase request, as well as the key `"response_json"`, which will contain a JSON formatted string with the purchase data.
 
 > [!NOTE]
 >
@@ -710,7 +746,7 @@ The [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/O
  > * [Google Developer Docs: Add Subscription-Specific Features](https://developer.android.com/google/play/billing/billing_subscriptions)
  > * [Google Developer Docs: Verify A Purchase On A Server](https://developer.android.com/google/play/billing/billing_library_overview#Verify-purchase)
 
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
 
 <br>
 
@@ -726,6 +762,10 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [gpb_error_type](billingclient#gpb_error_type)
@@ -734,7 +774,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Triggers:**
 
-> [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+> [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
 
 |Key|Type|Description|
 |----|----|----|
@@ -754,11 +794,11 @@ if (!GPBilling_IsStoreConnected()) exit;
 GPBilling_PurchaseSubscription(product_id);
 ```
 
-You would then have something like the following code in the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) to deal with the purchase callback.
+You would then have something like the following code in the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) to deal with the purchase callback.
 
 > [!NOTE]
 >
->  The following code shows a simple purchase verification scheme, however you should ideally verify the purchase with an HTTP call to your server, supplying the returned token string, and then consume the purchase only when you receive verification in the [HTTP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/HTTP.htm).
+>  The following code shows a simple purchase verification scheme, however you should ideally verify the purchase with an HTTP call to your server, supplying the returned token string, and then consume the purchase only when you receive verification in the [Http Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/HTTP.htm).
 
 ```gml
 var _event_id = async_load[? "id"];
@@ -812,9 +852,9 @@ The function returns either `gpb_no_error` or `gpb_error_unknown`.
 
 When you receive a notification that a purchase has been made, it needs to be acknowledged with the Google servers within 2 days, otherwise it is refunded. This is done automatically for consumable purchases when you call the function [GPBilling_ConsumeProduct](billingclient#gpbilling_consumeproduct), but for non-consumable and subscriptions, you must call this function to let Google know the purchase has been received correctly.
 
-On calling the function initially, it will return one of the constants listed below to inform you of the request status, and if this is `gpb_no_error` then an [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered where the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map will have the key `"id"` which will correspond to the extension constant `gpb_acknowledge_purchase_response`. Additionally, the map will have the key `"response_json"` which will be a JSON string that can be converted into a [Struct](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Structs.htm) using the [json_parse](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_parse.htm) function.
+On calling the function initially, it will return one of the constants listed below to inform you of the request status, and if this is `gpb_no_error` then an [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered where the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map will have the key `"id"` which will correspond to the extension constant `gpb_acknowledge_purchase_response`. Additionally, the map will have the key `"response_json"` which will be a JSON string that can be converted into a [Struct](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Structs.htm) using the [json_parse](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_parse.htm) function.
 
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
 
 <br>
 
@@ -830,6 +870,10 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [gpb_error_type](billingclient#gpb_error_type)
@@ -838,7 +882,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Triggers:**
 
-> [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+> [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
 
 |Key|Type|Description|
 |----|----|----|
@@ -849,7 +893,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Example:**
 
-This example shows how you'd deal with the callback in the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) for an acknowledged product (for an example of when the [GPBilling_AcknowledgePurchase](billingclient#gpbilling_acknowledgepurchase) function should be called, see the Example for the function [GPBilling_PurchaseSubscription](billingclient#gpbilling_purchasesubscription)):
+This example shows how you'd deal with the callback in the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) for an acknowledged product (for an example of when the [GPBilling_AcknowledgePurchase](billingclient#gpbilling_acknowledgepurchase) function should be called, see the Example for the function [GPBilling_PurchaseSubscription](billingclient#gpbilling_purchasesubscription)):
 
 ```gml
 var _event_id = async_load[? "id"];
@@ -900,7 +944,7 @@ This function will consume a purchase. When you receive a notification that a pu
 
 The function either returns `gpb_no_error` or `gpb_error_unknown`.
 
-On calling the function initially, it will return one of the constants listed below to inform you of the request status, and if this is `gpb_no_error` then an [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered where the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map will have the key `"id"` which will correspond to the extension constant `gpb_product_consume_response`. Additionally, the map will have the key `"response_json"` which will be a JSON string that can be converted into a [Struct](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Structs.htm) using the [json_parse](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_parse.htm) function.
+On calling the function initially, it will return one of the constants listed below to inform you of the request status, and if this is `gpb_no_error` then an [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) will be triggered where the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map will have the key `"id"` which will correspond to the extension constant `gpb_product_consume_response`. Additionally, the map will have the key `"response_json"` which will be a JSON string that can be converted into a [Struct](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Structs.htm) using the [json_parse](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_parse.htm) function.
 
 If you have the `"responseCode"` key, then it can be checked for one of the following integer values:
 
@@ -915,7 +959,7 @@ If you have the `"responseCode"` key, then it can be checked for one of the foll
 *  7 – Failure to purchase since item is already owned
 *  8 – Failure to consume since item is not owned
 
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
 
 <br>
 
@@ -931,6 +975,10 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [gpb_error_type](billingclient#gpb_error_type)
@@ -939,7 +987,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Triggers:**
 
-> [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+> [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
 
 |Key|Type|Description|
 |----|----|----|
@@ -950,7 +998,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Example:**
 
-This example shows how you'd deal with the callback in the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) for a consumed product (for an example of when the [GPBilling_ConsumeProduct](billingclient#gpbilling_consumeproduct) function should be called, see the Example for the function [GPBilling_PurchaseProduct](billingclient#gpbilling_purchaseproduct)):
+This example shows how you'd deal with the callback in the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) for a consumed product (for an example of when the [GPBilling_ConsumeProduct](billingclient#gpbilling_consumeproduct) function should be called, see the Example for the function [GPBilling_PurchaseProduct](billingclient#gpbilling_purchaseproduct)):
 
 ```gml
 var _eventId = async_load[? "id"];
@@ -1023,6 +1071,10 @@ This function will return the descriptive text as defined on the Google Play Dev
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1077,6 +1129,10 @@ This function will return the Trial Period as defined on the Google Play Develop
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > N/A
@@ -1128,6 +1184,10 @@ This function returns the URL for the icon of the given SKU (product ID) as crea
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1136,7 +1196,7 @@ This function returns the URL for the icon of the given SKU (product ID) as crea
 
 **Example:**
 
-In this example, we first call the function to get the URL of the icon for a product (probably in an [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), after querying the product details):
+In this example, we first call the function to get the URL of the icon for a product (probably in an [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), after querying the product details):
 
 ```gml
 var _url = GPBilling_Sku_GetIconUrl(global.IAP_PurchaseID[0]);
@@ -1186,6 +1246,10 @@ This function will return the introductory price as defined on the Google Play D
 |Argument|Type|Description|
 |----|----|----|
 |sku|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
+
+<br>
+
+ <br>
 
 <br>
 
@@ -1240,6 +1304,10 @@ This function will return the introductory price as defined on the Google Play D
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
+
+<br>
+
+ <br>
 
 <br>
 
@@ -1306,6 +1374,10 @@ This function will return the introductory price cycles as defined on the Google
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1362,6 +1434,10 @@ This function will return the introductory price period as defined on the Google
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1413,6 +1489,10 @@ This function will return the original JSON corresponding to the given SKU (prod
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1458,6 +1538,10 @@ This function will return the original price as defined on the Google Play Devel
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
+
+<br>
+
+ <br>
 
 <br>
 
@@ -1508,6 +1592,10 @@ This function will return the original price as defined on the Google Play Devel
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
+
+<br>
+
+ <br>
 
 <br>
 
@@ -1570,6 +1658,10 @@ This function will return the current price as defined on the Google Play Develo
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1617,6 +1709,10 @@ This function will return the current price as defined on the Google Play Develo
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
+
+<br>
+
+ <br>
 
 <br>
 
@@ -1676,6 +1772,10 @@ This function will return the currency code for the given SKU (product ID). You 
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
+
+<br>
+
+ <br>
 
 <br>
 
@@ -1742,6 +1842,10 @@ This function will return the subscription renewal period as defined on the Goog
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1793,6 +1897,10 @@ This function will return the title of a given SKU (product ID) as defined on th
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1840,6 +1948,10 @@ This function will return the in-app purchase type of a given SKU (product ID) a
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
+
+<br>
+
+ <br>
 
 <br>
 
@@ -1895,6 +2007,10 @@ This function can be used to check the current state of a product purchase. You 
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [gpb_purchase_state](billingclient#gpb_purchase_state)
@@ -1935,6 +2051,10 @@ This function will return a string containing the signature of the purchase data
 |Argument|Type|Description|
 |----|----|----|
 |purchase_token|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The purchase token for the purchase to check.|
+
+<br>
+
+ <br>
 
 <br>
 
@@ -1989,6 +2109,10 @@ This function can be used to verify a purchase before consuming or acknowledging
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
@@ -2037,6 +2161,10 @@ This function will return the original JSON string related to a purchase. You su
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -2071,7 +2199,7 @@ for (var i = 0; i < array_length(global.CurrentTokens); ++i)
 
 This function replaces `GPBilling_QueryPurchases` and works in an asynchronous manner. It is used for querying the purchase state of the different products available for your game. This function should always be called before permitting any in-app purchases, preferably near the startup of the game itself. The function takes a [gpb_purchase_skutype](billingclient#gpb_purchase_skutype) as the `"type"` argument.
 
-This function will generate an [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map `"id"` key holds the constant `gpb_query_purchase_async`, a `"sku_type"` key that contains the argument provided during the function call, as well as the key `"response_json"`. This key contains a JSON object string, which – when decoded using [json_parse](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_parse.htm) – will be a [Struct](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Structs.htm). This struct will have the key `"success"` - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key `"purchases"` (only if `"success"` is true).
+This function will generate an [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) DS map `"id"` key holds the constant `gpb_query_purchase_async`, a `"sku_type"` key that contains the argument provided during the function call, as well as the key `"response_json"`. This key contains a JSON object string, which – when decoded using [json_parse](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/Encoding_And_Hashing/json_parse.htm) – will be a [Struct](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Structs.htm). This struct will have the key `"success"` - which will be `true` if the query has been successfully processed, and `false` otherwise – as well as the key `"purchases"` (only if `"success"` is true).
 
 * `"success"` – This will be either `true` or `false` depending on whether the purchase query succeeded or not.
 
@@ -2083,7 +2211,7 @@ Purchases that have been made but not consumed will have a `"purchaseState"` of 
 
 Keep in mind that any NON-consumable purchases will also have the purchased state (1), as the Google Billing API makes no distinction between consumable and non-consumable and it's up to you to decide when and if a purchase is consumed. However, **all purchases must be *acknowledged* within 2 days of purchase, even if they are not being consumed**. This is done automatically when a consumable is used, however for non-consumables this must be done using the function [GPBilling_AcknowledgePurchase](billingclient#gpbilling_acknowledgepurchase). If you do not acknowledge a purchase within 2 days, it will be refunded.
 
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm).
 
 <br>
 
@@ -2099,6 +2227,10 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
+ <br>
+
+<br>
+
 **Returns:**
 
 > N/A
@@ -2107,7 +2239,7 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Triggers:**
 
-> [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+> [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
 
 |Key|Type|Description|
 |----|----|----|
@@ -2130,7 +2262,7 @@ if (_init == gpb_error_unknown)
 }
 ```
 
-Assuming the API has correctly requested a store connection, it will trigger an [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where you can check to see if the API has successfully connected to the Google Play Store or not, and then add each of the products that you want to be available to the user, and then query the product details:
+Assuming the API has correctly requested a store connection, it will trigger an [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where you can check to see if the API has successfully connected to the Google Play Store or not, and then add each of the products that you want to be available to the user, and then query the product details:
 
 ```gml
 var _event_id = async_load[? "id"];
@@ -2144,7 +2276,7 @@ switch (_event_id)
 }
 ```
 
-The query products function will then trigger another [IAP Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), and we can add another case to our switch statement where we can check the state of any purchases from those that we've added, and consume or acknowledge any purchased product as required:
+The query products function will then trigger another [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm), and we can add another case to our switch statement where we can check the state of any purchases from those that we've added, and consume or acknowledge any purchased product as required:
 
 ```gml
 case gpb_product_data_response:
