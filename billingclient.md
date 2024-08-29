@@ -166,7 +166,7 @@ if (_init == gpb_error_unknown)
 
 > [!NOTE]
 >
->  If the connection request has failed, then we can – for example - call an [alarm[]](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/Instance_Variables/alarm.htm), where we can call this same code again to test for store connection periodically.
+>  If the connection request has failed, then we can – for example - call an [alarm](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/Instance_Variables/alarm.htm), where we can call this same code again to test for store connection periodically.
 
 Assuming the API has correctly requested a store connection, it will trigger an [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm) where you can check to see if the API has successfully connected to the Google Play Store or not:
 
@@ -2490,5 +2490,6 @@ This struct contains details on a single purchase.
 |purchaseToken|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|A token that uniquely identifies a purchase for a given item and user pair. This should be used for any server verification.|
 |autoRenewing|[Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|Indicates whether the subscription renews automatically (will always be `false` for non-subscription purchases).|
 |acknowledged|[Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|The acknowledgement state of the in-app product. Possible values are: 0. Yet to be acknowledged, 1. Acknowledged.|
+|quantity|[Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|The quantity of the purchase.|
 
 <br>
