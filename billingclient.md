@@ -82,10 +82,6 @@ This function initialises the Google Play Billing API.
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > N/A
@@ -100,7 +96,6 @@ GPBilling_Init();
 
 <br>
 
-<br>
 
 ---
 
@@ -125,10 +120,6 @@ This function operates asynchronously, which means that it does not immediately 
 > ```gml
 > GPBilling_ConnectToStore()
 > ```
-
-<br>
-
- <br>
 
 <br>
 
@@ -208,7 +199,6 @@ In the above example, if the store connection fails, you'll see we set an alarm,
 
 <br>
 
-<br>
 
 ---
 
@@ -233,10 +223,6 @@ This function checks if the Google Play Billing API currently has a connection t
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
@@ -254,7 +240,6 @@ GPBilling_PurchaseSubscription(product_id);
 
 <br>
 
-<br>
 
 ---
 
@@ -276,10 +261,6 @@ The status can be one of `gpb_no_error`, `gpb_error_not_initialised` or `gpb_err
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [gpb_error_type](billingclient#gpb_error_type)
@@ -294,7 +275,6 @@ GPBilling_GetStatus();
 
 <br>
 
-<br>
 
 ---
 
@@ -320,10 +300,6 @@ For subscription products, you should be using the function [GPBilling_AddSubscr
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The product ID (SKU) of the IAP product to add.|
-
-<br>
-
- <br>
 
 <br>
 
@@ -358,7 +334,6 @@ switch (_eventId)
 
 <br>
 
-<br>
 
 ---
 
@@ -383,10 +358,6 @@ For consumable products, you should be using the function [GPBilling_AddProduct]
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The product ID (SKU) to add.|
-
-<br>
-
- <br>
 
 <br>
 
@@ -421,7 +392,6 @@ switch (_eventId)
 
 <br>
 
-<br>
 
 ---
 
@@ -449,10 +419,6 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > N/A
@@ -462,6 +428,8 @@ This function operates asynchronously, which means that it does not immediately 
 **Triggers:**
 
 > [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+
+
 
 |Key|Type|Description|
 |----|----|----|
@@ -520,7 +488,6 @@ case gpb_product_data_response:
 
 <br>
 
-<br>
 
 ---
 
@@ -550,10 +517,6 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > N/A
@@ -563,6 +526,8 @@ This function operates asynchronously, which means that it does not immediately 
 **Triggers:**
 
 > [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+
+
 
 |Key|Type|Description|
 |----|----|----|
@@ -614,7 +579,6 @@ case gpb_subscription_data_response:
 
 <br>
 
-<br>
 
 ---
 
@@ -646,10 +610,6 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [gpb_error_type](billingclient#gpb_error_type)
@@ -659,6 +619,8 @@ This function operates asynchronously, which means that it does not immediately 
 **Triggers:**
 
 > [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+
+
 
 |Key|Type|Description|
 |----|----|----|
@@ -720,7 +682,6 @@ switch (_event_id)
 
 <br>
 
-<br>
 
 ---
 
@@ -762,10 +723,6 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [gpb_error_type](billingclient#gpb_error_type)
@@ -775,6 +732,8 @@ This function operates asynchronously, which means that it does not immediately 
 **Triggers:**
 
 > [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+
+
 
 |Key|Type|Description|
 |----|----|----|
@@ -838,7 +797,6 @@ switch (_event_id)
 
 <br>
 
-<br>
 
 ---
 
@@ -870,10 +828,6 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [gpb_error_type](billingclient#gpb_error_type)
@@ -883,6 +837,8 @@ This function operates asynchronously, which means that it does not immediately 
 **Triggers:**
 
 > [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+
+
 
 |Key|Type|Description|
 |----|----|----|
@@ -932,7 +888,6 @@ switch (_event_id)
 
 <br>
 
-<br>
 
 ---
 
@@ -975,10 +930,6 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [gpb_error_type](billingclient#gpb_error_type)
@@ -988,6 +939,8 @@ This function operates asynchronously, which means that it does not immediately 
 **Triggers:**
 
 > [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+
+
 
 |Key|Type|Description|
 |----|----|----|
@@ -1043,7 +996,6 @@ switch (_eventId)
 
 <br>
 
-<br>
 
 ---
 
@@ -1071,13 +1023,11 @@ This function will return the descriptive text as defined on the Google Play Dev
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
+
+(the SKU description)
 
 <br>
 
@@ -1097,7 +1047,6 @@ draw_text(x, y + 64, _price);
 
 <br>
 
-<br>
 
 ---
 
@@ -1129,10 +1078,6 @@ This function will return the Trial Period as defined on the Google Play Develop
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > N/A
@@ -1156,7 +1101,6 @@ draw_text(x, y + 64, "Trial Period: " + _days + " days");
 
 <br>
 
-<br>
 
 ---
 
@@ -1181,10 +1125,6 @@ This function returns the URL for the icon of the given SKU (product ID) as crea
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
-
-<br>
-
- <br>
 
 <br>
 
@@ -1217,7 +1157,6 @@ if (ds_map_find_value(async_load, "id") == iap_sprite)
 
 <br>
 
-<br>
 
 ---
 
@@ -1249,10 +1188,6 @@ This function will return the introductory price as defined on the Google Play D
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1275,7 +1210,6 @@ draw_text(x, y + 64, _price);
 
 <br>
 
-<br>
 
 ---
 
@@ -1304,10 +1238,6 @@ This function will return the introductory price as defined on the Google Play D
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
-
-<br>
-
- <br>
 
 <br>
 
@@ -1342,7 +1272,6 @@ draw_text(x, y + 64, _symbol + _val);
 
 <br>
 
-<br>
 
 ---
 
@@ -1374,10 +1303,6 @@ This function will return the introductory price cycles as defined on the Google
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1402,7 +1327,6 @@ draw_text(x, y + 80, "for " + _cycles + " months");
 
 <br>
 
-<br>
 
 ---
 
@@ -1434,10 +1358,6 @@ This function will return the introductory price period as defined on the Google
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1461,7 +1381,6 @@ draw_text(x, y + 64, "Offer Lasts For " + _days + " days!");
 
 <br>
 
-<br>
 
 ---
 
@@ -1489,10 +1408,6 @@ This function will return the original JSON corresponding to the given SKU (prod
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1513,7 +1428,6 @@ global.IAP_PurchaseData[0, 2] = _data.description;
 
 <br>
 
-<br>
 
 ---
 
@@ -1541,10 +1455,6 @@ This function will return the original price as defined on the Google Play Devel
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1567,7 +1477,6 @@ draw_text(x, y + 64, _price);
 
 <br>
 
-<br>
 
 ---
 
@@ -1592,10 +1501,6 @@ This function will return the original price as defined on the Google Play Devel
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
-
-<br>
-
- <br>
 
 <br>
 
@@ -1630,7 +1535,6 @@ draw_text(x, y + 64, _symbol + _val);
 
 <br>
 
-<br>
 
 ---
 
@@ -1658,10 +1562,6 @@ This function will return the current price as defined on the Google Play Develo
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1684,7 +1584,6 @@ draw_text(x, y + 64, _price);
 
 <br>
 
-<br>
 
 ---
 
@@ -1709,10 +1608,6 @@ This function will return the current price as defined on the Google Play Develo
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
-
-<br>
-
- <br>
 
 <br>
 
@@ -1747,7 +1642,6 @@ draw_text(x, y + 64, _symbol + _val);
 
 <br>
 
-<br>
 
 ---
 
@@ -1772,10 +1666,6 @@ This function will return the currency code for the given SKU (product ID). You 
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
-
-<br>
-
- <br>
 
 <br>
 
@@ -1810,7 +1700,6 @@ draw_text(x, y + 64, _symbol + _val);
 
 <br>
 
-<br>
 
 ---
 
@@ -1842,10 +1731,6 @@ This function will return the subscription renewal period as defined on the Goog
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1869,7 +1754,6 @@ draw_text(x, y + 64, "Renewal Period: " + _days + " days");
 
 <br>
 
-<br>
 
 ---
 
@@ -1897,10 +1781,6 @@ This function will return the title of a given SKU (product ID) as defined on th
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -1923,7 +1803,6 @@ draw_text(x, y + 64, _price);
 
 <br>
 
-<br>
 
 ---
 
@@ -1948,10 +1827,6 @@ This function will return the in-app purchase type of a given SKU (product ID) a
 |Argument|Type|Description|
 |----|----|----|
 |product_id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique SKU (product ID) of the product.|
-
-<br>
-
- <br>
 
 <br>
 
@@ -1981,7 +1856,6 @@ if (GPBilling_Sku_GetType(global.IAP_PurchaseID[0]) == gpb_purchase_skutype_subs
 
 <br>
 
-<br>
 
 ---
 
@@ -2007,10 +1881,6 @@ This function can be used to check the current state of a product purchase. You 
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [gpb_purchase_state](billingclient#gpb_purchase_state)
@@ -2028,7 +1898,6 @@ if (GPBilling_Purchase_GetState(global.CurrentToken) == gpb_purchase_state_purch
 
 <br>
 
-<br>
 
 ---
 
@@ -2054,10 +1923,6 @@ This function will return a string containing the signature of the purchase data
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -2080,7 +1945,6 @@ for (var i = 0; i < array_length(global.CurrentTokens); ++i)
 
 <br>
 
-<br>
 
 ---
 
@@ -2109,10 +1973,6 @@ This function can be used to verify a purchase before consuming or acknowledging
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
@@ -2135,7 +1995,6 @@ for (var i = 0; i < array_length(global.CurrentTokens); ++i)
 
 <br>
 
-<br>
 
 ---
 
@@ -2161,10 +2020,6 @@ This function will return the original JSON string related to a purchase. You su
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > [String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)
@@ -2187,7 +2042,6 @@ for (var i = 0; i < array_length(global.CurrentTokens); ++i)
 
 <br>
 
-<br>
 
 ---
 
@@ -2227,10 +2081,6 @@ This function operates asynchronously, which means that it does not immediately 
 
 <br>
 
- <br>
-
-<br>
-
 **Returns:**
 
 > N/A
@@ -2240,6 +2090,8 @@ This function operates asynchronously, which means that it does not immediately 
 **Triggers:**
 
 > [In-App Purchase Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/IAP.htm)
+
+
 
 |Key|Type|Description|
 |----|----|----|
@@ -2327,7 +2179,6 @@ We store the purchase tokens and product IDs of those products we consume or ack
 
 <br>
 
-<br>
 
 ---
 
@@ -2364,6 +2215,7 @@ These constants are referenced by the following functions:
 
 <br>
 
+
 ---
 
 <p align="right"><a href="#top">Back To Top</a></p>
@@ -2394,6 +2246,7 @@ These constants are referenced by the following functions:
 
 <br>
 
+
 ---
 
 <p align="right"><a href="#top">Back To Top</a></p>
@@ -2417,6 +2270,7 @@ These constants are referenced by the following functions:
 |`gpb_purchase_state_unspecified`|The purchase state is unspecified|
 
 <br>
+
 
 ---
 
@@ -2445,6 +2299,7 @@ These constants are referenced by the following structs:
 
 <br>
 
+
 ---
 
 <p align="right"><a href="#top">Back To Top</a></p>
@@ -2467,6 +2322,7 @@ This struct contains details on a single SKU item.
 |description|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The product description as defined in the Google Play Console.|
 
 <br>
+
 
 ---
 
@@ -2493,3 +2349,6 @@ This struct contains details on a single purchase.
 |quantity|[Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|The quantity of the purchase.|
 
 <br>
+
+
+---

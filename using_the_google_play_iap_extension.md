@@ -12,7 +12,7 @@ We recommend that before doing anything with this extension, you take a moment t
 
 > [Google Developer Docs: Billing Overview](https://developer.android.com/google/play/billing/billing_overview)
 
-> Important
+> [!IMPORTANT]
 >
 >  This article does not cover subscription in-app purchases. Subscriptions require the use of a server for verification which is outside of the scope of this article. For more information see the following pages from the Google Documentation:
 > 

@@ -12,11 +12,13 @@ This is the Google Play Billing extension which provides functionality to develo
 * Acknowledge/Consume purchases
 * Verify purchases using signature/own server ([Verification](quick_start_guide#verification))
 
+
 ## Setup
 
 The Google Play Billing extension requires no setup apart from filling out the correct public key
 to your application in the `Game Options` -> `Android` -> `Packaging` -> `Google Licensing
 Public Key` field; make sure this information is correct and you should be good to go.
+
 
 ## Guides
 
